@@ -436,7 +436,7 @@
                 font-family: inherit;
                 background: white;
                 border: 0;
-                text-shadow: non;
+                text-shadow: none;
             }
             .custom-select-panel .ui-selectcheckboxmenu-item:hover{
                 background: #FDF2F9;
@@ -533,7 +533,10 @@
                 }
             }
         </style>
+
         <h:form id="formCalendario">
+            <p:growl id="mensajesCalendario" showDetail="true" life="3500" />
+
             <h:panelGroup id="calendario" layout="block" styleClass="contenedor calendario">
                 <div class="encabezadoCalendario">
                     <h2 class="tituloCalendario">#{gestionCitasBean.titulo}</h2>
@@ -586,12 +589,27 @@
                                                     <f:convertDateTime type="localDateTime" pattern="h:mm a" locale="en" />
                                                 </h:outputText>
                                             </strong>
-                                            Ocupado
+                                            <h:outputText value="#{loginUI.cliente != null and cita.idCliente == loginUI.cliente.id ? 'Mi cita' : 'Ocupado'}" />
+
+                                            <ui:fragment rendered="#{loginUI.cliente != null and cita.idCliente == loginUI.cliente.id and !dia.pasado}">
+                                                <div style="margin-top: 4px;">
+                                                    <p:commandLink value="Modificar"
+                                                                   actionListener="#{gestionCitasBean.verCita(cita)}"
+                                                                   action="#{edicionCita.iniciarEdicion}"
+                                                                   process="@this"
+                                                                   update=":formCalendario:dlgModificarCitaCliente"
+                                                                   oncomplete="PF('dlgModificarCitaClienteVar').show();"
+                                                                   style="font-weight: bold; text-decoration: underline;" />
+                                                </div>
+                                            </ui:fragment>
                                         </div>
                                     </ui:repeat>
                                 </div>
-                            </ui:repeat></div></div>
+                            </ui:repeat>
+                        </div>
+                    </div>
                 </ui:fragment>
+
                 <ui:fragment rendered="#{!gestionCitasBean.vistaMes}">
                     <div class="vistaHoras">
                         <div class="encabezadoHoras" style="grid-template-columns: 60px repeat(#{gestionCitasBean.dias.size()}, 1fr);">
@@ -603,7 +621,6 @@
                                     <span class="numero">#{col.fecha.dayOfMonth}</span>
                                 </div>
                             </ui:repeat>
-
                         </div>
 
                         <div class="cuerpoHoras" style="grid-template-columns: 60px repeat(#{gestionCitasBean.dias.size()}, 1fr);">
@@ -615,7 +632,7 @@
                                         </h:outputText>
                                     </div>
                                 </ui:repeat>
-                            </div >
+                            </div>
 
                             <ui:repeat value="#{gestionCitasBean.dias}" var="col">
                                 <div class="columnaDia #{col.finDeSemana ? 'finSemana' : ''} #{col.hoy ? 'hoy' : ''} #{col.pasado ? 'pasado' : ''}" aria-disabled="#{col.pasado}" style="height: #{gestionCitasBean.alturaPixeles}px;">
@@ -631,16 +648,100 @@
                                                 </h:outputText>
                                             </strong>
                                             <br />
-                                            Ocupado
+                                            <h:outputText value="#{loginUI.cliente != null and cita.idCliente == loginUI.cliente.id ? 'Mi cita' : 'Ocupado'}" />
+
+                                            <ui:fragment rendered="#{loginUI.cliente != null and cita.idCliente == loginUI.cliente.id and !col.pasado}">
+                                                <div>
+                                                    <p:commandLink value="Modificar"
+                                                                   actionListener="#{gestionCitasBean.verCita(cita)}"
+                                                                   action="#{edicionCita.iniciarEdicion}"
+                                                                   process="@this"
+                                                                   update=":formCalendario:dlgModificarCitaCliente"
+                                                                   oncomplete="PF('dlgModificarCitaClienteVar').show();"
+                                                                   style="font-weight: bold; text-decoration: underline;" />
+                                                </div>
+                                            </ui:fragment>
                                         </div>
                                     </ui:repeat>
                                 </div>
                             </ui:repeat>
                         </div>
-
                     </div>
                 </ui:fragment>
             </h:panelGroup>
+
+            <p:dialog id="dlgModificarCitaCliente"
+                      widgetVar="dlgModificarCitaClienteVar"
+                      header="Modificar mi cita"
+                      modal="true"
+                      closable="true"
+                      responsive="true"
+                      width="450">
+
+                <h:panelGroup id="contenidoModificarCitaCliente" rendered="#{edicionCita.editando}">
+                    <p:panelGrid columns="2" styleClass="ui-panelgrid-blank" layout="grid">
+
+                        <p:outputLabel for="selEstilistaCliente" value="Estilista:" />
+                        <p:selectOneMenu id="selEstilistaCliente" value="#{edicionCita.idEstilista}">
+                            <f:selectItem itemLabel="Selecciona un estilista" itemValue="#{null}" />
+                            <f:selectItems value="#{edicionCita.estilistasActivos}"
+                                           var="est"
+                                           itemLabel="#{est.nombre}"
+                                           itemValue="#{est.id}" />
+                            <p:ajax listener="#{edicionCita.onEstilistaChange}"
+                                    update="selServiciosCliente panelTotalesCliente" />
+                        </p:selectOneMenu>
+
+                        <p:outputLabel for="selServiciosCliente" value="Servicios:" />
+                        <p:selectManyMenu id="selServiciosCliente"
+                                          value="#{edicionCita.idsServicios}"
+                                          showCheckbox="true"
+                                          styleClass="custom-select"
+                                          panelStyleClass="custom-select-panel">
+                            <f:selectItems value="#{edicionCita.listaServicios}"
+                                           var="srv"
+                                           itemLabel="#{srv.nombre}"
+                                           itemValue="#{srv.id}" />
+                            <p:ajax listener="#{edicionCita.calcularTotales}"
+                                    update="panelTotalesCliente" />
+                        </p:selectManyMenu>
+
+                        <p:outputLabel for="fechaCitaCliente" value="Fecha:" />
+                        <p:datePicker id="fechaCitaCliente"
+                                      value="#{edicionCita.fecha}"
+                                      mindate="#{edicionCita.fechaMinima}"
+                                      pattern="yyyy-MM-dd" />
+
+                        <p:outputLabel for="horaCitaCliente" value="Hora de inicio:" />
+                        <p:datePicker id="horaCitaCliente"
+                                      value="#{edicionCita.hora}"
+                                      timeOnly="true"
+                                      pattern="HH:mm" />
+
+                    </p:panelGrid>
+
+                    <h:panelGroup id="panelTotalesCliente" layout="block" style="margin-top: 10px;">
+                        <h:outputText value="Duración estimada: #{edicionCita.duracion} min | Total: $#{edicionCita.precio}" />
+                    </h:panelGroup>
+
+                    <div style="margin-top: 15px; display: flex; justify-content: flex-end; gap: 8px;">
+                        <p:commandButton value="Cancelar"
+                                         icon="pi pi-times"
+                                         styleClass="ui-button-secondary"
+                                         process="@this"
+                                         action="#{edicionCita.cancelar}"
+                                         update="contenidoModificarCitaCliente"
+                                         oncomplete="PF('dlgModificarCitaClienteVar').hide();" />
+
+                        <p:commandButton value="Guardar cambios"
+                                         icon="pi pi-check"
+                                         action="#{edicionCita.aceptarCliente(loginUI.cliente.id)}"
+                                         update="mensajesCalendario contenidoModificarCitaCliente calendario"
+                                         oncomplete="if (!args.errorOcurred) { PF('dlgModificarCitaClienteVar').hide(); }" />
+                    </div>
+                </h:panelGroup>
+
+            </p:dialog>
         </h:form>
     </ui:define>
 </ui:composition>

@@ -84,4 +84,18 @@ public class DelegateCita {
         citaDAO.actualizarCitaConServicios(idCita, idCliente, nombreCliente, telefonoCliente, correoCliente, idEstilista, fecha, hora, idsServicios);
     }
 
+    public boolean actualizarCitaCliente(Integer idCita, Integer idCliente, Integer idEstilista,
+                                         LocalDate fecha, LocalTime horaInicio, List<Integer> idsServicios) {
+        EntityManager em = HibernateUtil.getEntityManager();
+        try {
+            return new CitaDAO(em).actualizarCitaCliente(
+                    idCita, idCliente, idEstilista, fecha, horaInicio, idsServicios
+            );
+        } finally {
+            if (em != null && em.isOpen()) {
+                em.close();
+            }
+        }
+    }
+
 }

@@ -55,4 +55,11 @@ return delegateCita.ObtenerCitasIndividuales(idEstilista);
         delegateCita.actualizarCitaConServicios(idCita, idCliente, nombreCliente, telefonoCliente, correoCliente, idEstilista, fecha, hora, idsServicios);
     }
 
+    public boolean actualizarCitaCliente(Integer idCita, Integer idCliente, Integer idEstilista,
+                                         LocalDate fecha, LocalTime horaInicio, List<Integer> idsServicios) {
+        return delegateCita.actualizarCitaCliente(
+                idCita, idCliente, idEstilista, fecha, horaInicio, idsServicios
+        );
+    }
+
 }

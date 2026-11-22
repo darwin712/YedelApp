@@ -413,4 +413,83 @@ public class ModificarCitaBean implements Serializable {
         }
         return "Sin empleado asignado";
     }
+
+    public void aceptarCliente(Integer idClienteSesion) {
+        try {
+            CalendarioCitasBean.CitaVista cita = calendario.getCitaSeleccionada();
+            if (cita == null) {
+                error("No se encontró la cita seleccionada.");
+                return;
+            }
+            Integer idCita = cita.getId();
+
+            if (idClienteSesion == null || (cita.getIdCliente() != 0 && !idClienteSesion.equals(cita.getIdCliente()))) {
+                error("No tienes permiso para modificar esta cita.");
+                return;
+            }
+
+            if (idEstilista == null) {
+                error("Debe seleccionar un estilista.");
+                return;
+            }
+            if (idsServicios == null || idsServicios.isEmpty()) {
+                error("Debe seleccionar al menos un servicio.");
+                return;
+            }
+            if (fecha == null) {
+                error("Debe seleccionar la fecha de la cita.");
+                return;
+            }
+            if (fecha.isBefore(LocalDate.now(ZoneId.of("America/Tijuana"))) && !fecha.equals(cita.getInicio().toLocalDate())) {
+                error("La fecha de la cita no puede ser anterior al día de hoy.");
+                return;
+            }
+            if (hora == null) {
+                error("Debe seleccionar la hora de inicio.");
+                return;
+            }
+
+            LocalTime fin = hora.plusMinutes(duracion != null ? duracion : 0);
+
+            if (hora.isBefore(LocalTime.of(8, 0))) {
+                error("El salón abre a las 8:00 AM.");
+                return;
+            }
+            if (fin.isAfter(LocalTime.of(20, 0))) {
+                error("La cita terminaría a las " + fin + " hrs, no puede ser después de la hora de cierre.");
+                return;
+            }
+            if (!horarioDisponible(fecha, hora, fin)) {
+                error("La cita está fuera del horario del estilista seleccionado.");
+                return;
+            }
+            if (ServiceFacadeLocator.getInstanceFacadeCita().traslapeEstilista(idEstilista, fecha, hora, fin, idCita)) {
+                error("El estilista seleccionado ya tiene una cita ocupada en ese rango de horario.");
+                return;
+            }
+            if (ServiceFacadeLocator.getInstanceFacadeCita().traslapeCliente(idClienteSesion, fecha, hora, fin, idCita)) {
+                error("Ya tienes otra cita agendada en ese rango de horario.");
+                return;
+            }
+
+            boolean actualizada = ServiceFacadeLocator.getInstanceFacadeCita()
+                    .actualizarCitaCliente(idCita, idClienteSesion, idEstilista, fecha, hora, idsServicios);
+
+            if (!actualizada) {
+                error("No se pudo actualizar la cita.");
+                return;
+            }
+
+            calendario.recargar();
+            editando = false;
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_INFO, "Éxito", "Tu cita fue modificada correctamente."));
+            PrimeFaces.current().ajax().addCallbackParam("errorOcurred", false);
+
+        } catch (Exception e) {
+            System.err.println("Error al modificar cita: " + e.getMessage());
+            error("No se pudo modificar la cita.");
+        }
+    }
+
 }
