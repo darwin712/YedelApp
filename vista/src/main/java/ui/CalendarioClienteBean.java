@@ -2,9 +2,11 @@ package ui;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.view.ViewScoped;
+import jakarta.faces.model.SelectItem;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
 import mx.desarrollo.entity.Cita;
 import mx.desarrollo.entity.Estilista;
 import mx.desarrollo.entity.Servicio;
@@ -15,10 +17,12 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -37,6 +41,9 @@ public class CalendarioClienteBean implements Serializable {
     private static final Locale esp = new Locale("es", "MX");
 
     private LocalDate fechaReferencia;
+    private CalendarioCitasBean.Vista vista = CalendarioCitasBean.Vista.MES;
+    private Integer estilistaSeleccionado = 0;
+    private List<SelectItem> opcionesEstilistas = new ArrayList<>();
     private List<DiaCliente> dias = new ArrayList<>();
     private List<CitaCliente> citas = new ArrayList<>();
     private CitaCliente citaSeleccionada;
@@ -44,13 +51,29 @@ public class CalendarioClienteBean implements Serializable {
     @PostConstruct
     public void init() {
         fechaReferencia = LocalDate.now(zona);
-        cargarCitas();
+        if (esCliente()) {
+            for (Estilista estilista : ServiceFacadeLocator.getInstanceFacadeEstilista().findAll()) {
+                if (Boolean.TRUE.equals(estilista.getActivo())) {
+                    opcionesEstilistas.add(new SelectItem(estilista.getId(), nombreCompleto(estilista)));
+                }
+            }
+        }
         actualizarCalendario();
     }
 
-    private void cargarCitas() {
+    private boolean esCliente() {
+        return loginUI != null && "CLIENTE".equals(loginUI.getRol())
+                && loginUI.getCliente() != null && loginUI.getCliente().getId() != null;
+    }
+
+    private void cargarCitas(LocalDate desde, LocalDate hasta) {
         citas.clear();
-        if (loginUI == null || loginUI.getCliente() == null || loginUI.getCliente().getId() == null) {
+        if (!esCliente()) {
+            return;
+        }
+        Integer idCliente = loginUI.getCliente().getId();
+        Integer idEstilista = estilistaSeleccionado;
+        if (idEstilista == null || (idEstilista != 0 && opcionesEstilistas.stream().noneMatch(opcion -> idEstilista.equals(opcion.getValue())))) {
             return;
         }
 
@@ -64,9 +87,22 @@ public class CalendarioClienteBean implements Serializable {
             servicios.put(servicio.getId(), servicio);
         }
 
-        Map<Integer, List<Integer>> serviciosPorCita = obtenerServiciosPorCita();
-        for (Cita cita : ServiceFacadeLocator.getInstanceFacadeCita().findAll()) {
-            if (!loginUI.getCliente().getId().equals(cita.getIdCliente()) || cita.getFecha() == null || cita.getHoraInicio() == null) {
+        List<Cita> propias;
+        EntityManager em = HibernateUtil.getEntityManager();
+        try {
+            TypedQuery<Cita> consulta = em.createQuery("SELECT c FROM Cita c WHERE c.idCliente = :cliente AND c.fecha BETWEEN :desde AND :hasta "
+                            + (idEstilista == 0 ? "" : "AND c.idEstilista = :estilista"), Cita.class)
+                    .setParameter("cliente", idCliente).setParameter("desde", desde).setParameter("hasta", hasta);
+            if (idEstilista != 0) {
+                consulta.setParameter("estilista", idEstilista);
+            }
+            propias = consulta.getResultList();
+        } finally {
+            em.close();
+        }
+        Map<Integer, List<Integer>> serviciosPorCita = obtenerServiciosPorCita(idCliente, desde, hasta);
+        for (Cita cita : propias) {
+            if (cita.getHoraInicio() == null) {
                 continue;
             }
 
@@ -89,14 +125,43 @@ public class CalendarioClienteBean implements Serializable {
             LocalDateTime fin = inicio.plusMinutes(duracion <= 0 ? 60 : duracion);
             citas.add(new CitaCliente(cita.getId(), inicio, fin, nombreEstilista, nombreServicios, precio, cita.getEstado()));
         }
+        if (idEstilista != 0) {
+            cargarOcupados(idCliente, idEstilista, desde, hasta);
+        }
         citas.sort(Comparator.comparing(CitaCliente::getInicio));
     }
 
-    private Map<Integer, List<Integer>> obtenerServiciosPorCita() {
+    private void cargarOcupados(Integer cliente, Integer estilista, LocalDate desde, LocalDate hasta) {
+        EntityManager em = HibernateUtil.getEntityManager();
+        try {
+            List<Object[]> filas = em.createNativeQuery(
+                    "SELECT c.fecha, c.hora_inicio, SUM(s.duracion_min) FROM cita c "
+                            + "LEFT JOIN cita_servicio cs ON cs.id_cita = c.id_cita "
+                            + "LEFT JOIN servicio s ON s.id_servicio = cs.id_servicio "
+                            + "WHERE c.id_estilista = :estilista AND c.fecha BETWEEN :desde AND :hasta "
+                            + "AND c.hora_inicio IS NOT NULL AND (c.id_cliente IS NULL OR c.id_cliente <> :cliente) "
+                            + "AND (c.estado IS NULL OR LOWER(c.estado) <> 'cancelada') "
+                            + "GROUP BY c.id_cita, c.fecha, c.hora_inicio")
+                    .setParameter("estilista", estilista).setParameter("cliente", cliente)
+                    .setParameter("desde", desde).setParameter("hasta", hasta).getResultList();
+            for (Object[] fila : filas) {
+                LocalDateTime inicio = LocalDate.parse(fila[0].toString()).atTime(LocalTime.parse(fila[1].toString()));
+                int duracion = fila[2] == null ? 0 : ((Number) fila[2]).intValue();
+                citas.add(new CitaCliente(null, inicio, inicio.plusMinutes(duracion > 0 ? duracion : 60),
+                        "", "", BigDecimal.ZERO, ""));
+            }
+        } finally {
+            em.close();
+        }
+    }
+
+    private Map<Integer, List<Integer>> obtenerServiciosPorCita(Integer cliente, LocalDate desde, LocalDate hasta) {
         Map<Integer, List<Integer>> mapa = new HashMap<>();
         EntityManager em = HibernateUtil.getEntityManager();
         try {
-            List<Object[]> filas = em.createNativeQuery("SELECT id_cita, id_servicio FROM cita_servicio").getResultList();
+            List<Object[]> filas = em.createNativeQuery("SELECT cs.id_cita, cs.id_servicio FROM cita_servicio cs "
+                            + "JOIN cita c ON c.id_cita = cs.id_cita WHERE c.id_cliente = :cliente AND c.fecha BETWEEN :desde AND :hasta")
+                    .setParameter("cliente", cliente).setParameter("desde", desde).setParameter("hasta", hasta).getResultList();
             for (Object[] fila : filas) {
                 int idCita = ((Number) fila[0]).intValue();
                 int idServicio = ((Number) fila[1]).intValue();
@@ -124,29 +189,62 @@ public class CalendarioClienteBean implements Serializable {
     private void actualizarCalendario() {
         dias.clear();
         YearMonth mes = YearMonth.from(fechaReferencia);
-        LocalDate inicio = mes.atDay(1);
-        inicio = inicio.minusDays(inicio.getDayOfWeek().getValue() % 7);
+        LocalDate inicio = isVistaMes() ? mes.atDay(1) : fechaReferencia;
+        if (isVistaMes() || vista == CalendarioCitasBean.Vista.SEMANA) {
+            inicio = inicio.minusDays(inicio.getDayOfWeek().getValue() % 7);
+        }
+        int cantidad = isVistaMes() ? 42 : vista.getDias();
+        cargarCitas(inicio, inicio.plusDays(cantidad - 1));
+        citaSeleccionada = null;
         LocalDate hoy = LocalDate.now(zona);
 
-        for (int i = 0; i < 42; i++) {
+        for (int i = 0; i < cantidad; i++) {
             LocalDate fecha = inicio.plusDays(i);
             List<CitaCliente> citasDia = new ArrayList<>();
             for (CitaCliente cita : citas) {
-                if (cita.getInicio().toLocalDate().equals(fecha)) {
+                if (cita.getInicio().toLocalDate().equals(fecha) && (isVistaMes() || cita.isVisibleEnHoras())) {
                     citasDia.add(cita);
                 }
+            }
+            if (!isVistaMes()) {
+                asignarColumnas(citasDia);
             }
             dias.add(new DiaCliente(fecha, fecha.equals(hoy), fecha.isBefore(hoy), fecha.getMonth().equals(mes.getMonth()), citasDia));
         }
     }
 
+    private void asignarColumnas(List<CitaCliente> citasDia) {
+        List<LocalDateTime> finales = new ArrayList<>();
+        List<CitaCliente> grupo = new ArrayList<>();
+        for (CitaCliente cita : citasDia) {
+            if (finales.stream().noneMatch(fin -> fin.isAfter(cita.inicio))) {
+                grupo.clear();
+                finales.clear();
+            }
+            int columna = 0;
+            while (columna < finales.size() && finales.get(columna).isAfter(cita.inicio)) {
+                columna++;
+            }
+            if (columna == finales.size()) {
+                finales.add(cita.fin);
+            } else {
+                finales.set(columna, cita.fin);
+            }
+            cita.columna = columna;
+            grupo.add(cita);
+            for (CitaCliente item : grupo) {
+                item.columnas = finales.size();
+            }
+        }
+    }
+
     public void anterior() {
-        fechaReferencia = fechaReferencia.minusMonths(1);
+        fechaReferencia = isVistaMes() ? fechaReferencia.minusMonths(1) : fechaReferencia.minusDays(vista.getDias());
         actualizarCalendario();
     }
 
     public void siguiente() {
-        fechaReferencia = fechaReferencia.plusMonths(1);
+        fechaReferencia = isVistaMes() ? fechaReferencia.plusMonths(1) : fechaReferencia.plusDays(vista.getDias());
         actualizarCalendario();
     }
 
@@ -156,8 +254,50 @@ public class CalendarioClienteBean implements Serializable {
     }
 
     public String getTitulo() {
-        String titulo = fechaReferencia.format(DateTimeFormatter.ofPattern("MMMM yyyy", esp));
+        String titulo = fechaReferencia.format(DateTimeFormatter.ofPattern(
+                vista == CalendarioCitasBean.Vista.DIA ? "d 'de' MMMM yyyy" : "MMMM yyyy", esp));
         return titulo.substring(0, 1).toUpperCase(esp) + titulo.substring(1);
+    }
+
+    public void cambiarVista(String nuevaVista) {
+        vista = CalendarioCitasBean.Vista.valueOf(nuevaVista);
+        actualizarCalendario();
+    }
+
+    public void filtrarPorEstilista() {
+        actualizarCalendario();
+    }
+
+    public boolean isVistaMes() {
+        return vista == CalendarioCitasBean.Vista.MES;
+    }
+
+    public String getVista() {
+        return vista.name();
+    }
+
+    public String getEstiloCuadricula() {
+        return isVistaMes() ? "" : "grid-template-columns:44px repeat(" + dias.size() + ", minmax(82px, 1fr));";
+    }
+
+    public List<String> getHoras() {
+        List<String> horas = new ArrayList<>();
+        for (int hora = 8; hora < 20; hora++) {
+            horas.add(LocalTime.of(hora, 0).format(DateTimeFormatter.ofPattern("HH:mm")));
+        }
+        return horas;
+    }
+
+    public List<SelectItem> getOpcionesEstilistas() {
+        return opcionesEstilistas;
+    }
+
+    public Integer getEstilistaSeleccionado() {
+        return estilistaSeleccionado;
+    }
+
+    public void setEstilistaSeleccionado(Integer estilistaSeleccionado) {
+        this.estilistaSeleccionado = estilistaSeleccionado;
     }
 
     public List<DiaCliente> getDias() {
@@ -169,7 +309,7 @@ public class CalendarioClienteBean implements Serializable {
     }
 
     public void setCitaSeleccionada(CitaCliente citaSeleccionada) {
-        this.citaSeleccionada = citaSeleccionada;
+        this.citaSeleccionada = esCliente() && citaSeleccionada != null && citaSeleccionada.isPropia() ? citaSeleccionada : null;
     }
 
     public static class DiaCliente implements Serializable {
@@ -189,6 +329,10 @@ public class CalendarioClienteBean implements Serializable {
 
         public int getNumero() {
             return fecha.getDayOfMonth();
+        }
+
+        public String getEtiqueta() {
+            return fecha.format(DateTimeFormatter.ofPattern("EEE d", esp));
         }
 
         public boolean isHoy() {
@@ -216,6 +360,8 @@ public class CalendarioClienteBean implements Serializable {
         private final String servicios;
         private final BigDecimal precio;
         private final String estado;
+        private int columna;
+        private int columnas = 1;
 
         public CitaCliente(Integer id, LocalDateTime inicio, LocalDateTime fin, String estilista, String servicios, BigDecimal precio, String estado) {
             this.id = id;
@@ -227,8 +373,23 @@ public class CalendarioClienteBean implements Serializable {
             this.estado = estado == null || estado.isBlank() ? "Programada" : estado;
         }
 
-        public Integer getId() {
-            return id;
+        public boolean isPropia() {
+            return id != null;
+        }
+
+        private long minutos(LocalDateTime momento) {
+            return ChronoUnit.MINUTES.between(inicio.toLocalDate().atTime(8, 0), momento);
+        }
+
+        public boolean isVisibleEnHoras() {
+            return minutos(fin) > 0 && minutos(inicio) < 720;
+        }
+
+        public String getEstiloPosicion() {
+            long desde = Math.max(0, minutos(inicio));
+            long hasta = Math.min(720, minutos(fin));
+            return String.format(Locale.ROOT, "top:%dpx;height:%dpx;left:%.4f%%;width:%.4f%%;",
+                    desde, hasta - desde, 100.0 * columna / columnas, 100.0 / columnas);
         }
 
         public LocalDateTime getInicio() {
@@ -237,6 +398,11 @@ public class CalendarioClienteBean implements Serializable {
 
         public String getHora() {
             return inicio.format(DateTimeFormatter.ofPattern("h:mm a", esp));
+        }
+
+        public String getRangoHoras() {
+            DateTimeFormatter formato = DateTimeFormatter.ofPattern("HH:mm");
+            return inicio.format(formato) + "–" + fin.format(formato);
         }
 
         public String getFechaCompleta() {
