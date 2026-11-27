@@ -49,7 +49,7 @@ public class LoginBeanUI implements Serializable{
 
      public void login() throws IOException{
         String appURL = "/index.xhtml";
-        String clienteURL = "/calendarioCliente.xhtml";
+        String clienteURL = "/inicioCliente.xhtml";
         // los atributos de usuario vienen del xhtml
         if(correo == null || correo.trim().isEmpty() || contrasena == null || contrasena.isEmpty()){
             contrasena = null;

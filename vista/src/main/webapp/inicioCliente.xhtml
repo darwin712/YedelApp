@@ -1,25 +1,20 @@
 <?xml version='1.0' encoding="UTF-8"?>
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:h="http://xmlns.jcp.org/jsf/html"
-      xmlns:f="http://xmlns.jcp.org/jsf/core">
-
-<f:metadata>
-    <f:viewAction action="#{loginUI.verificarCliente()}" />
-</f:metadata>
-
-<h:head>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Yedel Beauty Salon</title>
-</h:head>
-
-<h:body>
-    <main style="text-align: center; padding: 56px 24px; font-family: 'Segoe UI', Roboto, Arial, sans-serif;">
-        <h1 style="color: #B5258F;">Hola, #{loginUI.cliente.nombre}</h1>
-        <p>Has iniciado sesion correctamente.</p>
-        <h:form id="formSalirCliente">
-            <h:commandButton id="salir" value="Cerrar sesion" action="#{loginUI.logout()}" />
-        </h:form>
-    </main>
-</h:body>
-</html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:f="http://xmlns.jcp.org/jsf/core" xmlns:ui="http://xmlns.jcp.org/jsf/facelets" template="/plantilla/plantillaCliente.xhtml">
+    <ui:define name="titulo">Inicio | YedelApp</ui:define>
+    <f:metadata><f:viewAction action="#{loginUI.verificarCliente()}" /></f:metadata>
+    <ui:define name="contenido">
+        <style>
+            .panelInicioCliente{width:min(960px,100%);margin:22px auto;padding:30px;border:2px solid #E4D9EC;border-radius:20px;background:#FFF;box-shadow:0 6px 24px rgba(214,36,159,.08)}.encabezadoInicioCliente{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:4px 4px 25px;border-bottom:1px solid #E4D9EC}.textoInicioCliente h1{margin:0 0 6px;color:#B5258F;font-size:28px}.textoInicioCliente p{margin:0;color:#7A5A76;font-size:14px}.distintivoCliente{display:flex;align-items:center;gap:9px;padding:9px 14px;border-radius:999px;color:#78155B;background:#FDF2F9;font-size:12px;font-weight:bold}.distintivoCliente:before{content:"";width:9px;height:9px;border-radius:50%;background:#20C8C5}
+            .tituloMenuCliente{margin:25px 4px 16px;color:#78155B;font-size:20px}.menuInicioCliente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.opcionInicioCliente{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:220px;padding:28px 22px;border:3px solid transparent;border-bottom-color:#D6249F;border-radius:18px;color:#3A2A38;background:linear-gradient(#FFF,#FFF) padding-box,linear-gradient(#E4D9EC,#E4D9EC) border-box;text-decoration:none;text-align:center;box-shadow:0 3px 12px rgba(181,37,143,.07);transition:transform .15s,box-shadow .2s}.opcionInicioCliente:hover{background:linear-gradient(#FFF,#FFF) padding-box,linear-gradient(90deg,#D6249F,#B58CFF,#8FE9E5) border-box;transform:scale(1.025);box-shadow:0 9px 24px rgba(214,36,159,.17)}.iconoInicioCliente{display:grid;place-items:center;width:78px;height:78px;margin-bottom:18px;border-radius:22px;background:#FDF2F9}.opcionInicioCliente:nth-child(2) .iconoInicioCliente{background:#E7FAF9}.iconoInicioCliente img{width:48px;height:48px;object-fit:contain}.opcionInicioCliente strong{display:block;margin-bottom:8px;color:#78155B;font-size:20px}.opcionInicioCliente span{max-width:310px;color:#7A5A76;font-size:13px;line-height:1.5}
+            @media(max-width:650px){.panelInicioCliente{margin:6px auto;padding:18px 14px;border-radius:15px}.encabezadoInicioCliente{align-items:flex-start;flex-direction:column;padding-bottom:18px}.textoInicioCliente h1{font-size:24px}.distintivoCliente{padding:7px 11px}.tituloMenuCliente{margin-top:20px}.menuInicioCliente{grid-template-columns:1fr;gap:13px}.opcionInicioCliente{align-items:center;flex-direction:row;justify-content:flex-start;min-height:112px;padding:17px;text-align:left}.iconoInicioCliente{flex:0 0 58px;width:58px;height:58px;margin:0 15px 0 0;border-radius:16px}.iconoInicioCliente img{width:36px;height:36px}.opcionInicioCliente strong{margin-bottom:4px;font-size:17px}.opcionInicioCliente span{font-size:12px}}
+        </style>
+        <section class="panelInicioCliente">
+            <div class="encabezadoInicioCliente"><div class="textoInicioCliente"><h1>Bienvenido, #{loginUI.cliente.nombre}</h1></div></div>
+            <h2 class="tituloMenuCliente">Menú principal</h2>
+            <nav class="menuInicioCliente">
+                <a href="calendarioCliente.xhtml" class="opcionInicioCliente"><span class="iconoInicioCliente"><img src="resources/images/icono-agenda.png" alt="" /></span><strong>Mis citas</strong></a>
+                <a href="catalogoCliente.xhtml" class="opcionInicioCliente"><span class="iconoInicioCliente"><img src="resources/images/icono-administradores.png" alt="" /></span><strong>Catálogo por empleado</strong></a>
+            </nav>
+        </section>
+    </ui:define>
+</ui:composition>
