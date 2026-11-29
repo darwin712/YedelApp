@@ -70,39 +70,8 @@
         <section class="paginaCitasCliente">
             <div class="encabezadoCitasCliente"><div><h1>Mis citas</h1></div></div>
             <h:form id="formCalendarioCliente">
-                <section class="calendarioCliente">
-                    <div class="barraCalendarioCliente"><div class="controlesCliente"><p:commandButton value="‹" action="#{calendarioClienteBean.anterior}" process="@this" update="calendarioCliente" styleClass="botonCalendario" /><p:commandButton value="Hoy" action="#{calendarioClienteBean.hoy}" process="@this" update="calendarioCliente" styleClass="botonCalendario botonHoy" /></div><h2>#{calendarioClienteBean.titulo}</h2><div class="controlesCliente"><p:commandButton value="›" action="#{calendarioClienteBean.siguiente}" process="@this" update="calendarioCliente" styleClass="botonCalendario" /></div></div>
-                    <h:panelGroup id="calendarioCliente" layout="block"><div class="diasSemana"><div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div></div><div class="cuadricula"><ui:repeat value="#{calendarioClienteBean.dias}" var="dia"><div class="diaCliente #{dia.hoy ? 'hoy' : ''} #{dia.pasado ? 'pasado' : ''} #{dia.mesActual ? '' : 'otroMes'}"><span class="numeroDia">#{dia.numero}</span><ui:repeat value="#{dia.citas}" var="cita"><p:commandLink process="@this" update=":formCalendarioCliente:detalleCitaCliente" oncomplete="PF('detalleCitaCliente').show()" styleClass="eventoCliente"><f:setPropertyActionListener target="#{calendarioClienteBean.citaSeleccionada}" value="#{cita}" /><strong>#{cita.hora}</strong><small>#{cita.servicios}</small></p:commandLink></ui:repeat></div></ui:repeat></div></h:panelGroup>
-                </section>
-
                 <p:messages id="mensajesCitaCliente" showDetail="true" closable="true" />
-                <p:dialog id="detalleCitaCliente" widgetVar="detalleCitaCliente" header="Detalle de la cita" modal="true" resizable="false" draggable="false" styleClass="dialogoCita">
-                    <h:panelGroup rendered="#{not empty calendarioClienteBean.citaSeleccionada}" layout="block" styleClass="detalleCita">
-                        <span class="estadoCita">#{calendarioClienteBean.citaSeleccionada.estado}</span>
-                        <div class="datoCita"><span>Fecha</span><strong>#{calendarioClienteBean.citaSeleccionada.fechaCompleta}</strong></div>
-                        <div class="datoCita"><span>Horario</span><strong>#{calendarioClienteBean.citaSeleccionada.horario}</strong></div>
-                        <div class="datoCita"><span>Servicios</span><strong>#{calendarioClienteBean.citaSeleccionada.servicios}</strong></div>
-                        <div class="datoCita"><span>Empleado</span><strong>#{calendarioClienteBean.citaSeleccionada.estilista}</strong></div>
-                        <div class="datoCita"><span>Total aproximado</span><strong>#{calendarioClienteBean.citaSeleccionada.precio}</strong></div>
 
-                        <p:commandButton value="Cancelar cita"
-                                         rendered="#{calendarioClienteBean.citaSeleccionada.cancelable}"
-                                         action="#{calendarioClienteBean.cancelarCitaSeleccionada}"
-                                         process="@this"
-                                         update=":formCalendarioCliente:calendarioCliente :formCalendarioCliente:detalleCitaCliente :formCalendarioCliente:mensajesCitaCliente"
-                                         oncomplete="PF('detalleCitaCliente').hide()"
-                                         styleClass="botonCancelarCita">
-                            <p:confirm header="Confirmar cancelación"
-                                       message="¿Estás seguro de que deseas cancelar esta cita?"
-                                       icon="pi pi-exclamation-triangle" />
-                        </p:commandButton>
-                    </h:panelGroup>
-                </p:dialog>
-
-                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true" width="350">
-                    <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no ui-button-flat" />
-                    <p:commandButton value="Sí, cancelar" type="button" styleClass="ui-confirmdialog-yes" />
-                </p:confirmDialog>
                 <h:panelGroup id="calendarioCliente" layout="block" styleClass="calendarioCliente">
                     <div class="barraCalendarioCliente">
                         <h2>#{calendarioClienteBean.titulo}</h2>
@@ -165,7 +134,34 @@
                         </div>
                     </div>
                 </h:panelGroup>
-                <p:dialog id="detalleCitaCliente" widgetVar="detalleCitaCliente" header="Detalle de la cita" modal="true" resizable="false" draggable="false" styleClass="dialogoCita"><h:panelGroup rendered="#{not empty calendarioClienteBean.citaSeleccionada}" layout="block" styleClass="detalleCita"><span class="estadoCita">#{calendarioClienteBean.citaSeleccionada.estado}</span><div class="datoCita"><span>Fecha</span><strong>#{calendarioClienteBean.citaSeleccionada.fechaCompleta}</strong></div><div class="datoCita"><span>Horario</span><strong>#{calendarioClienteBean.citaSeleccionada.horario}</strong></div><div class="datoCita"><span>Servicios</span><strong>#{calendarioClienteBean.citaSeleccionada.servicios}</strong></div><div class="datoCita"><span>Empleado</span><strong>#{calendarioClienteBean.citaSeleccionada.estilista}</strong></div><div class="datoCita"><span>Total aproximado</span><strong>#{calendarioClienteBean.citaSeleccionada.precio}</strong></div></h:panelGroup></p:dialog>
+
+                <p:dialog id="detalleCitaCliente" widgetVar="detalleCitaCliente" header="Detalle de la cita" modal="true" resizable="false" draggable="false" styleClass="dialogoCita">
+                    <h:panelGroup rendered="#{not empty calendarioClienteBean.citaSeleccionada}" layout="block" styleClass="detalleCita">
+                        <span class="estadoCita">#{calendarioClienteBean.citaSeleccionada.estado}</span>
+                        <div class="datoCita"><span>Fecha</span><strong>#{calendarioClienteBean.citaSeleccionada.fechaCompleta}</strong></div>
+                        <div class="datoCita"><span>Horario</span><strong>#{calendarioClienteBean.citaSeleccionada.horario}</strong></div>
+                        <div class="datoCita"><span>Servicios</span><strong>#{calendarioClienteBean.citaSeleccionada.servicios}</strong></div>
+                        <div class="datoCita"><span>Empleado</span><strong>#{calendarioClienteBean.citaSeleccionada.estilista}</strong></div>
+                        <div class="datoCita"><span>Total aproximado</span><strong>#{calendarioClienteBean.citaSeleccionada.precio}</strong></div>
+
+                        <p:commandButton value="Cancelar cita"
+                                         rendered="#{calendarioClienteBean.citaSeleccionada.cancelable}"
+                                         action="#{calendarioClienteBean.cancelarCitaSeleccionada}"
+                                         process="@this"
+                                         update=":formCalendarioCliente:calendarioCliente :formCalendarioCliente:detalleCitaCliente :formCalendarioCliente:mensajesCitaCliente"
+                                         oncomplete="PF('detalleCitaCliente').hide()"
+                                         styleClass="botonCancelarCita">
+                            <p:confirm header="Confirmar cancelación"
+                                       message="¿Estás seguro de que deseas cancelar esta cita?"
+                                       icon="pi pi-exclamation-triangle" />
+                        </p:commandButton>
+                    </h:panelGroup>
+                </p:dialog>
+
+                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true" width="350">
+                    <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no ui-button-flat" />
+                    <p:commandButton value="Sí, cancelar" type="button" styleClass="ui-confirmdialog-yes" />
+                </p:confirmDialog>
             </h:form>
         </section>
     </ui:define>
