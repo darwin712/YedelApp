@@ -100,6 +100,9 @@ public class CalendarioCitasBean implements Serializable {
         List<Cita> listaCitas = ServiceFacadeLocator.getInstanceFacadeCita().findAll();
 
         for (Cita c : listaCitas) {
+            if (c.getEstado() != null && c.getEstado().equalsIgnoreCase("Pendiente")) {
+                continue;
+            }
             if (c.getFecha() != null && c.getHoraInicio() != null) {
                 Cliente cliente = clientes.get(c.getIdCliente());
 

@@ -6,6 +6,7 @@ import mx.desarrollo.entity.Cita;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Set;
 
 public class FacadeCita {
 
@@ -49,6 +50,22 @@ return delegateCita.ObtenerCitasIndividuales(idEstilista);
 
     public boolean traslapeCliente(Integer idCliente, LocalDate fecha, LocalTime nuevaHoraInicio, LocalTime nuevaHoraFin, Integer idCitaIgnorar) {
         return delegateCita.traslapeCliente(idCliente, fecha, nuevaHoraInicio, nuevaHoraFin, idCitaIgnorar);
+    }
+
+    public List<Cita> obtenerPendientes() {
+        return delegateCita.obtenerPendientes();
+    }
+
+    public Set<Integer> obtenerIdsPendientes() {
+        return delegateCita.obtenerIdsPendientes();
+    }
+
+    public boolean aceptarSolicitud(Integer idCita, Integer idAdministrador) {
+        return delegateCita.aceptarSolicitud(idCita, idAdministrador);
+    }
+
+    public boolean rechazarSolicitud(Integer idCita) {
+        return delegateCita.rechazarSolicitud(idCita);
     }
 
     public void actualizarCitaConServicios(Integer idCita, Integer idCliente, String nombreCliente, String telefonoCliente, String correoCliente, Integer idEstilista, LocalDate fecha, LocalTime hora, List<Integer> idsServicios) {

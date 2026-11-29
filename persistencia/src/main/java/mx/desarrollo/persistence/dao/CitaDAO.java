@@ -7,8 +7,10 @@ import mx.desarrollo.persistence.persistence.AbstractDAO;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public class CitaDAO extends AbstractDAO<Cita> {
     private final EntityManager entityManager;
@@ -104,6 +106,41 @@ public class CitaDAO extends AbstractDAO<Cita> {
             return false;
         });
 
+    }
+
+    public List<Cita> obtenerPendientes() {
+        return entityManager
+                .createQuery("SELECT c FROM Cita c WHERE LOWER(c.estado) = 'pendiente' ORDER BY c.fecha, c.horaInicio", Cita.class)
+                .getResultList();
+    }
+
+    public Set<Integer> obtenerIdsPendientes() {
+        List<Integer> ids = entityManager
+                .createQuery("SELECT c.id FROM Cita c WHERE LOWER(c.estado) = 'pendiente'", Integer.class)
+                .getResultList();
+        return new HashSet<>(ids);
+    }
+
+    public boolean aceptarSolicitud(Integer idCita, Integer idAdministrador) {
+        return execute(em -> {
+            int filas = em.createQuery("UPDATE Cita c SET c.estado = 'Activa', c.idAdministrador = :admin "
+                            + "WHERE c.id = :id AND LOWER(c.estado) = 'pendiente'")
+                    .setParameter("admin", idAdministrador)
+                    .setParameter("id", idCita)
+                    .executeUpdate();
+            em.clear();
+            return filas > 0;
+        });
+    }
+
+    public boolean rechazarSolicitud(Integer idCita) {
+        return execute(em -> {
+            int filas = em.createQuery("DELETE FROM Cita c WHERE c.id = :id AND LOWER(c.estado) = 'pendiente'")
+                    .setParameter("id", idCita)
+                    .executeUpdate();
+            em.clear();
+            return filas > 0;
+        });
     }
 
     public boolean traslapeEstilista(Integer idEstilista, LocalDate fecha, LocalTime nuevaHoraInicio, LocalTime nuevaHoraFin) {

@@ -30,6 +30,7 @@ public class PerfilAdministradorBeanUI implements Serializable {
     private Estilista estilista;
     private List<Administrador> listaAdministradores = new ArrayList<>();
     private List<Horario> horarios = new ArrayList<>();
+    private Map<String, Boolean> diasTrabaja = new HashMap<>();
     private List<Servicio> servicios = new ArrayList<>();
     private Servicio servicioNuevo;
     private Integer idAdministradorSeleccionado;
@@ -112,15 +113,27 @@ public class PerfilAdministradorBeanUI implements Serializable {
             horariosGuardados.put(horario.getDiaSemana(), horario);
         }
         horarios = new ArrayList<>();
+        diasTrabaja = new HashMap<>();
         for (String dia : dias) {
-            Horario horario = horariosGuardados.get(dia);
-            if (horario == null) {
-                horario = new Horario();
-                horario.setIdEstilista(estilista.getId());
-                horario.setDiaSemana(dia);
+            Horario guardado = horariosGuardados.get(dia);
+            Horario horario = new Horario();
+            horario.setIdEstilista(estilista.getId());
+            horario.setDiaSemana(dia);
+            boolean trabaja = true;
+            if (guardado != null) {
+                horario.setId(guardado.getId());
+                horario.setHoraInicio(guardado.getHoraInicio());
+                horario.setHoraFin(guardado.getHoraFin());
+                trabaja = guardado.getHoraInicio() != null && guardado.getHoraFin() != null;
+            }
+
+            if (horario.getHoraInicio() == null) {
                 horario.setHoraInicio(LocalTime.of(8, 0));
+            }
+            if (horario.getHoraFin() == null) {
                 horario.setHoraFin(LocalTime.of(20, 0));
             }
+            diasTrabaja.put(dia, trabaja);
             horarios.add(horario);
         }
     }
@@ -162,21 +175,26 @@ public class PerfilAdministradorBeanUI implements Serializable {
     public void guardarHorarios() {
         try {
             for (Horario horario : horarios) {
-                if (horario.getHoraInicio() == null || horario.getHoraFin() == null
-                        || horario.getHoraInicio().isBefore(LocalTime.of(8, 0))
-                        || horario.getHoraFin().isAfter(LocalTime.of(20, 0))
-                        || !horario.getHoraInicio().isBefore(horario.getHoraFin())) {
+                if (!Boolean.TRUE.equals(diasTrabaja.get(horario.getDiaSemana()))) {
+                    continue;
+                }
+                if (horario.getHoraInicio() == null || horario.getHoraFin() == null || horario.getHoraInicio().isBefore(LocalTime.of(8, 0)) || horario.getHoraFin().isAfter(LocalTime.of(20, 0)) || !horario.getHoraInicio().isBefore(horario.getHoraFin())) {
                     mensajeError("El horario debe estar entre las 8:00 AM y las 8:00 PM.");
                     return;
                 }
             }
             for (Horario horario : horarios) {
+                if (!Boolean.TRUE.equals(diasTrabaja.get(horario.getDiaSemana()))) {
+                    horario.setHoraInicio(null);
+                    horario.setHoraFin(null);
+                }
                 if (horario.getId() == null) {
                     ServiceFacadeLocator.getInstanceFacadeHorario().guardarHorario(horario);
                 } else {
                     ServiceFacadeLocator.getInstanceFacadeHorario().actualizarHorario(horario);
                 }
             }
+            cargarHorarios();
             mensajeExito("El horario se guardó correctamente.");
         } catch (Exception e) {
             mensajeError("No se pudo guardar el horario.");
@@ -248,6 +266,10 @@ public class PerfilAdministradorBeanUI implements Serializable {
 
     public List<Horario> getHorarios() {
         return horarios;
+    }
+
+    public Map<String, Boolean> getDiasTrabaja() {
+        return diasTrabaja;
     }
 
     public List<Servicio> getServicios() {

@@ -1,0 +1,111 @@
+<?xml version='1.0' encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/plantilla/plantilla.xhtml">
+
+    <ui:define name="titulo">Solicitudes de citas</ui:define>
+    <ui:define name="subtitulo">Solicitudes de citas</ui:define>
+
+    <f:metadata>
+        <f:viewAction action="#{indexAdminUI.verificarAcceso()}"/>
+    </f:metadata>
+
+    <ui:define name="contenido">
+        <style>
+            .solicitudesEncabezado {
+                margin-bottom: 20px;
+            }
+
+            .solicitudesEncabezado h2 {
+                margin: 0;
+                color: #B81B88;
+                font-size: 22px;
+            }
+
+            .solicitudesEncabezado p {
+                margin: 8px 0 0;
+                color: #7A5A76;
+                font-size: 14px;
+            }
+
+            .solicitudesPagina .contenedor {
+                margin-top: 0;
+                min-height: auto;
+            }
+        </style>
+        <div class="solicitudesPagina">
+            <div class="contenedor">
+                <h:form id="formSolicitudes">
+
+                    <div class="solicitudesEncabezado">
+                        <h2>Solicitudes pendientes</h2>
+                        <p>Citas que los clientes solicitaron y están pendientes de aceptar.</p>
+                    </div>
+
+                    <p:messages id="mensajesSolicitudes" showDetail="true" closable="true">
+                        <p:autoUpdate/>
+                    </p:messages>
+
+                    <h:dataTable value="#{solicitudesAdminBean.solicitudes}" var="solicitud" styleClass="tabla"
+                                 rendered="#{not empty solicitudesAdminBean.solicitudes}">
+                        <h:column>
+                            <f:facet name="header">Fecha</f:facet>
+                            <h:outputText value="#{solicitud.fechaTexto}"/>
+                            <h:panelGroup rendered="#{solicitud.vencida}">
+                                <br/><strong>Vencida</strong>
+                            </h:panelGroup>
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">Horario</f:facet>
+                            <h:outputText value="#{solicitud.horario}"/>
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">Cliente</f:facet>
+                            <strong><h:outputText value="#{solicitud.cliente}"/></strong><br/>
+                            <h:outputText value="#{solicitud.telefono}"/><br/>
+                            <h:outputText value="#{solicitud.correo}"/>
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">Empleado</f:facet>
+                            <h:outputText value="#{solicitud.empleado}"/>
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">Servicios</f:facet>
+                            <h:outputText value="#{solicitud.servicios}"/><br/>
+                            <h:outputText value="#{solicitud.precio}"/>
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">Acciones</f:facet>
+                            <div class="acciones">
+                                <p:commandLink styleClass="btn-icono" title="Aceptar solicitud"
+                                               action="#{solicitudesAdminBean.aceptar(solicitud.id)}"
+                                               process="@this" update="@form"
+                                               rendered="#{not solicitud.vencida}">
+                                    <h:graphicImage url="resources/confirmar-icon.png" alt="Aceptar"/>
+                                </p:commandLink>
+                                <p:commandLink styleClass="btn-icono" title="Rechazar solicitud"
+                                               action="#{solicitudesAdminBean.rechazar(solicitud.id)}"
+                                               process="@this" update="@form"
+                                               onclick="if (!confirm('¿Estás seguro de rechazar esta solicitud? La cita se eliminará y no se podrá recuperar.')) return false;">
+                                    <h:graphicImage url="resources/cancelar-icon.png" alt="Rechazar"/>
+                                </p:commandLink>
+                            </div>
+                        </h:column>
+                    </h:dataTable>
+
+                    <div class="acciones">
+                        <h:outputText value="No hay solicitudes pendientes." rendered="#{empty solicitudesAdminBean.solicitudes}"/>
+                    </div>
+                </h:form>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>

@@ -102,7 +102,7 @@
 
             .horarioFila{
                 display: grid;
-                grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1fr);
+                grid-template-columns: 80px 48px minmax(0, 1fr) minmax(0, 1fr);
                 align-items: center;
                 gap: 10px;
                 padding: 12px;
@@ -216,7 +216,7 @@
                 }
 
                 .horarioFila{
-                    grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1fr);
+                    grid-template-columns: 72px 48px minmax(0, 1fr) minmax(0, 1fr);
                 }
 
                 .tablaPerfil{
@@ -302,8 +302,11 @@
                         <ui:repeat value="#{perfilAdminUI.horarios}" var="horario">
                             <div class="horarioFila">
                                 <span class="horarioDia">#{horario.diaSemana}</span>
-                                <p:datePicker value="#{horario.horaInicio}" timeOnly="true" pattern="HH:mm" stepMinute="30" showIcon="true" styleClass="horarioHora"/>
-                                <p:datePicker value="#{horario.horaFin}" timeOnly="true" pattern="HH:mm" stepMinute="30" showIcon="true" styleClass="horarioHora"/>
+                                <h:selectBooleanCheckbox styleClass="fieldSwitch" title="Trabaja este día" value="#{perfilAdminUI.diasTrabaja[horario.diaSemana]}">
+                                    <f:ajax render="horaInicio horaFin"/>
+                                </h:selectBooleanCheckbox>
+                                <p:datePicker id="horaInicio" value="#{horario.horaInicio}" timeOnly="true" pattern="HH:mm" stepMinute="30" showIcon="true" styleClass="horarioHora" disabled="#{not perfilAdminUI.diasTrabaja[horario.diaSemana]}"/>
+                                <p:datePicker id="horaFin" value="#{horario.horaFin}" timeOnly="true" pattern="HH:mm" stepMinute="30" showIcon="true" styleClass="horarioHora" disabled="#{not perfilAdminUI.diasTrabaja[horario.diaSemana]}"/>
                             </div>
                         </ui:repeat>
                     </div>

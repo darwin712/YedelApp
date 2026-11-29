@@ -1,39 +1,40 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://xmlns.jcp.org/jsf/html" xmlns:ui="http://xmlns.jcp.org/jsf/facelets" xmlns:fn="jakarta.tags.functions">
-<h:head>
-    <meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><ui:insert name="titulo">YedelApp</ui:insert></title>
-    <style>
-        :root{--fondo:#F5F0F8;--rosa:#D6249F;--rosa-oscuro:#961570;--rosa-suave:#FDF2F9;--texto:#78155B;--borde:#E4D9EC;--blanco:#FFF}
-        *{box-sizing:border-box}html,body{margin:0;min-height:100%}body{color:var(--texto);background:var(--fondo);font-family:Arial,sans-serif;overflow-x:hidden}
-        .cabeceraCliente{position:sticky;top:0;z-index:1002;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:78px;padding:0 28px;border-bottom:2px solid var(--borde);background:#FFF}.ladoCliente,.marcaCliente,.usuarioCliente,.navegacionCliente{display:flex;align-items:center}.ladoCliente{gap:13px}.marcaCliente{gap:10px;color:var(--rosa-oscuro);text-decoration:none}.logoCliente{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;color:#FFF;background:linear-gradient(135deg,#D6249F,#F179CB);font-size:20px;font-weight:bold;box-shadow:0 7px 18px rgba(214,36,159,.22)}.marcaCliente strong,.marcaCliente small{display:block}.marcaCliente strong{font-size:21px}.marcaCliente small{margin-top:2px;color:#7A5A76;font-size:11px}
-        .botonMenuCliente{display:grid;place-items:center;width:38px;height:38px;border:2px solid var(--rosa);border-radius:9px;color:var(--rosa);background:#FFF;font-size:18px;cursor:pointer}.navegacionCliente{gap:6px}.enlaceCliente{padding:10px 15px;border-radius:999px;color:var(--texto);text-decoration:none;font-size:14px;font-weight:bold}.enlaceCliente:hover,.enlaceCliente.activo{color:var(--rosa-oscuro);background:var(--rosa-suave)}.usuarioCliente{gap:9px}.avatarCliente{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#FFF;background:var(--rosa);font-size:12px;font-weight:bold}.nombreCliente{max-width:160px;overflow:hidden;font-size:13px;font-weight:bold;text-overflow:ellipsis;white-space:nowrap}
-        .sidebarCliente{position:fixed;top:80px;bottom:0;left:-270px;z-index:1001;display:flex;flex-direction:column;width:250px;padding:20px;gap:8px;border-right:2px solid var(--borde);background:#FFF;transition:left .3s}.sidebarCliente.abierta{left:0}.sidebarCliente .enlaceLateral{display:flex;align-items:center;min-height:46px;padding:0 15px;border:3px solid transparent;border-radius:14px;color:var(--texto);text-decoration:none;font-size:14px;font-weight:bold;transition:.2s}.sidebarCliente .enlaceLateral:hover{background:linear-gradient(#FFF,#FFF) padding-box,linear-gradient(90deg,#D6249F,#B58CFF,#8FE9E5) border-box;transform:scale(1.02)}.sidebarCliente .enlaceLateral.activo{color:var(--rosa-oscuro);background:var(--rosa-suave)}.salidaCliente{margin-top:auto;padding-top:14px;border-top:1px solid var(--borde)}.salidaCliente form{display:block;width:100%;margin:0}.salidaCliente a{width:100%;justify-content:center;color:var(--rosa)}.fondoCliente{position:fixed;inset:80px 0 0;z-index:1000;visibility:hidden;background:rgba(40,20,35,.22);opacity:0;transition:.3s}.fondoCliente.abierto{visibility:visible;opacity:1}.contenidoCliente{width:100%;padding:28px;transition:.3s}body.menuClienteAbierto .contenidoCliente{width:calc(100% - 250px);margin-left:250px}
-        .salirCliente{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 14px;border:2px solid var(--rosa);border-radius:999px;color:var(--rosa);background:#FFF;text-decoration:none;font-size:13px;font-weight:bold}.salirCliente:hover{color:#FFF;background:var(--rosa)}
-        @media(max-width:850px){.navegacionCliente{display:none}.cabeceraCliente{padding:10px 16px}.cabeceraCliente .usuarioCliente form{display:none}.contenidoCliente{padding:14px}.sidebarCliente{top:0;bottom:0;left:-86vw;width:84vw;max-width:280px;height:100dvh;padding:86px 14px 18px}.fondoCliente{inset:0}.nombreCliente{display:none}.salidaCliente{margin-top:auto}body.menuClienteAbierto .contenidoCliente{width:100%;margin-left:0}}
-        @media(max-width:480px){.cabeceraCliente{gap:8px;min-height:70px;padding:9px 11px}.ladoCliente{gap:8px}.logoCliente{width:36px;height:36px;border-radius:11px;font-size:17px}.marcaCliente strong{font-size:18px}.marcaCliente small{font-size:10px}.avatarCliente{display:none}.salirCliente{padding:0 10px;font-size:11px}.contenidoCliente{padding:10px}}
-    </style>
-    <script>
-        function alternarMenuCliente(){document.getElementById('sidebarCliente').classList.toggle('abierta');document.getElementById('fondoCliente').classList.toggle('abierto');document.body.classList.toggle('menuClienteAbierto')}
-        function cerrarMenuCliente(){document.getElementById('sidebarCliente').classList.remove('abierta');document.getElementById('fondoCliente').classList.remove('abierto');document.body.classList.remove('menuClienteAbierto')}
-    </script>
-</h:head>
-<h:body>
-    <header class="cabeceraCliente">
-        <div class="ladoCliente">
-            <button type="button" class="botonMenuCliente" onclick="alternarMenuCliente()" aria-label="Abrir menú">☰</button>
-            <a href="inicioCliente.xhtml" class="marcaCliente"><span class="logoCliente">Y</span><span><strong>YedelApp</strong><small>Área del cliente</small></span></a>
-            <nav class="navegacionCliente"><a href="calendarioCliente.xhtml" class="enlaceCliente #{view.viewId eq '/calendarioCliente.xhtml' ? 'activo' : ''}">Mis citas</a><a href="catalogoCliente.xhtml" class="enlaceCliente #{view.viewId eq '/catalogoCliente.xhtml' ? 'activo' : ''}">Catálogo</a></nav>
+<?xml version='1.0' encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:fn="jakarta.tags.functions"
+                template="/plantilla/plantilla.xhtml">
+
+    <ui:define name="titulo"><ui:insert name="titulo">YedelApp</ui:insert></ui:define>
+    <ui:define name="subtitulo"><ui:insert name="subtitulo">Área del cliente</ui:insert></ui:define>
+
+    <ui:define name="navegacion">
+        <nav class="navegacion">
+            <a href="calendarioCliente.xhtml" class="apartado">
+                <p:graphicImage url="resources/images/icono-agenda.png" class="icono"/>
+                <span>Mis citas</span>
+            </a>
+            <a href="catalogoCliente.xhtml" class="apartado">
+                <p:graphicImage url="resources/images/icono-administradores.png" class="icono"/>
+                <span>Catálogo</span>
+            </a>
+        </nav>
+    </ui:define>
+
+    <ui:define name="usuario">
+        <div class="usuario">
+            <div class="avatar">#{empty loginUI.cliente.nombre ? 'CL' : fn:toUpperCase(fn:substring(loginUI.cliente.nombre, 0, 2))}</div>
+            <span>#{loginUI.cliente.nombre}</span>
         </div>
-        <div class="usuarioCliente"><div class="avatarCliente">#{empty loginUI.cliente.nombre ? 'CL' : fn:toUpperCase(fn:substring(loginUI.cliente.nombre,0,2))}</div><span class="nombreCliente">#{loginUI.cliente.nombre}</span><h:form><h:commandLink value="Cerrar sesión" action="#{loginUI.logout()}" styleClass="salirCliente" /></h:form></div>
-    </header>
-    <aside class="sidebarCliente" id="sidebarCliente">
-        <a href="inicioCliente.xhtml" class="enlaceLateral #{view.viewId eq '/inicioCliente.xhtml' ? 'activo' : ''}">Inicio</a>
-        <a href="calendarioCliente.xhtml" class="enlaceLateral #{view.viewId eq '/calendarioCliente.xhtml' ? 'activo' : ''}">Mis citas</a>
-        <a href="catalogoCliente.xhtml" class="enlaceLateral #{view.viewId eq '/catalogoCliente.xhtml' ? 'activo' : ''}">Catálogo por empleado</a>
-        <div class="salidaCliente"><h:form><h:commandLink value="Cerrar sesión" action="#{loginUI.logout()}" styleClass="enlaceLateral" /></h:form></div>
-    </aside>
-    <div class="fondoCliente" id="fondoCliente" onclick="cerrarMenuCliente()"></div>
-    <main class="contenidoCliente"><ui:insert name="contenido" /></main>
-</h:body>
-</html>
+    </ui:define>
+
+    <ui:define name="menuLateral">
+        <a href="inicioCliente.xhtml" class="apartado #{view.viewId eq '/inicioCliente.xhtml' ? 'activo' : ''}">Inicio</a>
+        <a href="calendarioCliente.xhtml" class="apartado #{view.viewId eq '/calendarioCliente.xhtml' ? 'activo' : ''}">Mis citas</a>
+        <a href="catalogoCliente.xhtml" class="apartado #{view.viewId eq '/catalogoCliente.xhtml' ? 'activo' : ''}">Catálogo por empleado</a>
+        <a href="solicitarCitaCliente.xhtml" class="apartado #{view.viewId eq '/solicitarCitaCliente.xhtml' ? 'activo' : ''}">Solicitar cita</a>
+    </ui:define>
+
+    <ui:define name="contenido"><ui:insert name="contenido"/></ui:define>
+</ui:composition>

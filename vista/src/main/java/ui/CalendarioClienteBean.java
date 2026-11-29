@@ -15,11 +15,7 @@ import mx.desarrollo.persistence.persistence.HibernateUtil;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.YearMonth;
-import java.time.ZoneId;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
@@ -41,7 +37,7 @@ public class CalendarioClienteBean implements Serializable {
     private static final Locale esp = new Locale("es", "MX");
 
     private LocalDate fechaReferencia;
-    private CalendarioCitasBean.Vista vista = CalendarioCitasBean.Vista.MES;
+    private CalendarioCitasBean.Vista vista = CalendarioCitasBean.Vista.SEMANA;
     private Integer estilistaSeleccionado = 0;
     private List<SelectItem> opcionesEstilistas = new ArrayList<>();
     private List<DiaCliente> dias = new ArrayList<>();
@@ -333,6 +329,18 @@ public class CalendarioClienteBean implements Serializable {
 
         public String getEtiqueta() {
             return fecha.format(DateTimeFormatter.ofPattern("EEE d", esp));
+        }
+
+        public String getNombreDia() {
+            return fecha.getDayOfWeek().getDisplayName(TextStyle.SHORT, esp).replace(".", "");
+        }
+
+        public boolean isSabado() {
+            return fecha.getDayOfWeek() == DayOfWeek.SATURDAY;
+        }
+
+        public boolean isFinDeSemana() {
+            return fecha.getDayOfWeek() == DayOfWeek.SATURDAY || fecha.getDayOfWeek() == DayOfWeek.SUNDAY;
         }
 
         public boolean isHoy() {

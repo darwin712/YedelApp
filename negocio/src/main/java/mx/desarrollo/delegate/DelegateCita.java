@@ -12,6 +12,7 @@ import mx.desarrollo.persistence.persistence.HibernateUtil;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Set;
 
 public class DelegateCita {
     private CitaDAO citaDAO;
@@ -56,6 +57,36 @@ public class DelegateCita {
                 em.close();
             }
         }
+    }
+
+    public List<Cita> obtenerPendientes() {
+        EntityManager em = HibernateUtil.getEntityManager();
+        try {
+            return new CitaDAO(em).obtenerPendientes();
+        } finally {
+            if (em != null && em.isOpen()) {
+                em.close();
+            }
+        }
+    }
+
+    public Set<Integer> obtenerIdsPendientes() {
+        EntityManager em = HibernateUtil.getEntityManager();
+        try {
+            return new CitaDAO(em).obtenerIdsPendientes();
+        } finally {
+            if (em != null && em.isOpen()) {
+                em.close();
+            }
+        }
+    }
+
+    public boolean aceptarSolicitud(Integer idCita, Integer idAdministrador) {
+        return citaDAO.aceptarSolicitud(idCita, idAdministrador);
+    }
+
+    public boolean rechazarSolicitud(Integer idCita) {
+        return citaDAO.rechazarSolicitud(idCita);
     }
 
     public boolean traslapeEstilista(Integer idEstilista, LocalDate fecha, LocalTime nuevaHoraInicio, LocalTime nuevaHoraFin, Integer idCitaIgnorar) {

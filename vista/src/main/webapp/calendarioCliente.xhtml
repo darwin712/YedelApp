@@ -1,138 +1,167 @@
 <?xml version='1.0' encoding="UTF-8"?>
-<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://xmlns.jcp.org/jsf/html" xmlns:f="http://xmlns.jcp.org/jsf/core" xmlns:p="http://primefaces.org/ui" xmlns:ui="http://xmlns.jcp.org/jsf/facelets" template="/plantilla/plantillaCliente.xhtml">
-    <ui:define name="titulo">Mis citas | YedelApp</ui:define>
-    <f:metadata><f:viewAction action="#{loginUI.verificarCliente()}" onPostback="true" /></f:metadata>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/plantilla/plantillaCliente.xhtml">
+
+    <ui:define name="titulo">Mis citas</ui:define>
+    <ui:define name="subtitulo">Mis citas</ui:define>
+
+    <f:metadata>
+        <f:viewAction action="#{loginUI.verificarCliente()}" onPostback="true"/>
+    </f:metadata>
+
     <ui:define name="contenido">
-        <style>
-            .paginaCitasCliente{width:min(1180px,100%);margin:0 auto}.encabezadoCitasCliente{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:18px}.encabezadoCitasCliente h1{margin:0;color:#B5258F;font-size:30px}.encabezadoCitasCliente p{margin:7px 0 0;color:#7A5A76;font-size:14px}.avisoConsulta{padding:9px 13px;border-radius:999px;color:#961570;background:#FDF2F9;font-size:12px;font-weight:bold}
-            .calendarioCliente{overflow:hidden;border:2px solid #E4D9EC;border-radius:20px;background:#FFF;box-shadow:0 6px 24px rgba(214,36,159,.08)}.barraCalendarioCliente{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:17px 19px;border-bottom:1px solid #E4D9EC}.barraCalendarioCliente h2{margin:0;color:#B5258F;font-size:23px;text-align:center}.controlesCliente{display:flex;gap:7px}.controlesCliente:last-child{justify-content:flex-end}.botonCalendario.ui-button{min-width:40px;height:39px;padding:0 13px;border:2px solid #E4D9EC;border-radius:14px;color:#78155B;background:#FFF;box-shadow:none;font-weight:bold}.botonCalendario.ui-button:hover{border-color:#D6249F;background:#FDF2F9}.botonHoy.ui-button{color:#FFF;border-color:#20C8C5;background:#20C8C5}
-            .diasSemana,.cuadricula{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.diasSemana{background:#F0B8DA}.diasSemana div{padding:11px 3px;color:#6D1753;font-size:12px;font-weight:bold;text-align:center}.diaCliente{min-width:0;min-height:112px;padding:8px;border-right:1px solid #E4D9EC;border-bottom:1px solid #E4D9EC;background:#FFF}.diaCliente:nth-child(7n){border-right:0}.diaCliente.otroMes{background:#FAF8FB}.diaCliente.otroMes .numeroDia{opacity:.35}.diaCliente.pasado{background:#F0F0F2}.numeroDia{display:grid;place-items:center;width:27px;height:27px;margin-bottom:6px;border-radius:50%;color:#78155B;font-size:12px}.diaCliente.hoy .numeroDia{color:#FFF;background:#D6249F;font-weight:bold}
-            .eventoCliente{display:block;width:100%;margin-bottom:4px;padding:6px 7px;border:2px solid #B58CFF;border-radius:9px;color:#5D2B76;background:#F1E5FF;text-decoration:none;text-align:left;cursor:pointer}.eventoCliente:hover{border-color:#D6249F}.eventoCliente strong,.eventoCliente small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eventoCliente strong{font-size:10px}.eventoCliente small{margin-top:2px;font-size:9px}.diaCliente.pasado .eventoCliente{border-color:#B7B7BC;color:#666;background:#DDD;opacity:.8}
-            .dialogoCita.ui-dialog{width:min(470px,calc(100vw - 24px))!important;border:0;border-radius:20px;overflow:hidden}.dialogoCita .ui-dialog-titlebar{padding:18px 20px;border:0;color:#FFF;background:#D6249F}.dialogoCita .ui-dialog-content{padding:20px;background:#FFF}.detalleCita{display:grid;gap:10px}.datoCita{padding:12px 14px;border-radius:13px;background:#FDF2F9}.datoCita span,.datoCita strong{display:block}.datoCita span{margin-bottom:4px;color:#A23A82;font-size:10px;font-weight:bold;text-transform:uppercase}.datoCita strong{color:#78155B;font-size:14px;line-height:1.4}.estadoCita{width:fit-content;padding:6px 10px;border-radius:999px;color:#147A78;background:#E3F8F7;font-size:11px;font-weight:bold}
-            @media(max-width:700px){.encabezadoCitasCliente{align-items:flex-start;flex-direction:column}.encabezadoCitasCliente h1{font-size:26px}.avisoConsulta{width:100%;border-radius:12px}.calendarioCliente{border-radius:15px}.barraCalendarioCliente{padding:12px 8px}.barraCalendarioCliente h2{font-size:16px}.botonCalendario.ui-button{min-width:34px;height:34px;padding:0 8px}.botonHoy.ui-button{display:none}.diasSemana div{padding:8px 1px;font-size:9px}.diaCliente{min-height:72px;padding:3px}.numeroDia{width:22px;height:22px;margin-bottom:3px;font-size:9px}.eventoCliente{min-height:23px;padding:3px;border-width:1px;border-radius:6px}.eventoCliente strong{font-size:8px}.eventoCliente small{display:none}}
-            .barraCalendarioCliente {
-                display: flex;
-                flex-wrap: wrap;
-                justify-content: space-between;
-            }
+        <h:form id="formCalendarioCliente">
+            <h:panelGroup id="calendarioCliente" layout="block" styleClass="contenedor calendario">
+                <div class="encabezadoCalendario">
+                    <h2 class="tituloCalendario">#{calendarioClienteBean.titulo}</h2>
+                </div>
 
-            .barraCalendarioCliente h2 { flex-basis: 100%; text-align: left; }
-            .controlesCliente { flex-wrap: wrap; }
-            .controlesCliente:last-child { justify-content: flex-start; }
-            .botonHoy.ui-button { display: inline-block; }
-            .botonCalendario.ui-button.vistaActiva,
-            .botonCalendario.ui-button.vistaActiva:hover {
-                color: #FFF;
-                border-color: #D6249F;
-                background: #D6249F;
-            }
-
-            .filtroEstilista { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-            .filtroEstilista select {
-                max-width: 100%;
-                min-height: 38px;
-                padding: 0 10px;
-                border: 2px solid #E4D9EC;
-                border-radius: 12px;
-                color: #78155B;
-                background: #FFF;
-            }
-
-            .vistaHorasCliente { overflow-x: auto; }
-            .cuadriculaHorasCliente { display: grid; }
-            .diaHorasCliente, .etiquetaHorasCliente { min-width: 0; }
-            .cabeceraHoraCliente {
-                display: block;
-                height: 34px;
-                padding: 8px 4px;
-                background: #F0B8DA;
-                text-align: center;
-                font-size: 12px;
-                font-weight: bold;
-            }
-
-            .etiquetaHoraCliente { height: 60px; padding: 4px; text-align: center; font-size: 11px; }
-            .bloquesHoraCliente {
-                position: relative;
-                height: 720px;
-                border-left: 1px solid #E4D9EC;
-                background: repeating-linear-gradient(to bottom, #E4D9EC 0 1px, transparent 1px 60px);
-            }
-
-            .diaHorasCliente.pasado .bloquesHoraCliente { background-color: #F0F0F2; }
-            .diaHorasCliente.hoy .cabeceraHoraCliente { color: #FFF; background: #B5258F; }
-            .eventoCliente.ocupado { color: #504853; background: #EEEAF0; border-color: #C3B8C8; cursor: default; }
-            .bloquesHoraCliente .eventoCliente { position: absolute; overflow: hidden; margin: 0; padding: 2px 4px; }
-            .eventoCliente .tipoCitaCliente { display: block; }
-            .eventoCliente.ocupado strong { white-space: normal; overflow-wrap: anywhere; }
-        </style>
-        <section class="paginaCitasCliente">
-            <div class="encabezadoCitasCliente"><div><h1>Mis citas</h1></div></div>
-            <h:form id="formCalendarioCliente">
-                <h:panelGroup id="calendarioCliente" layout="block" styleClass="calendarioCliente">
-                    <div class="barraCalendarioCliente">
-                        <h2>#{calendarioClienteBean.titulo}</h2>
-                        <div class="filtroEstilista">
-                            <h:outputLabel for="estilista" value="Estilista" />
-                            <h:selectOneMenu id="estilista" value="#{calendarioClienteBean.estilistaSeleccionado}">
-                                <f:selectItem itemLabel="Mis citas" itemValue="#{0}" />
-                                <f:selectItems value="#{calendarioClienteBean.opcionesEstilistas}" />
-                                <f:ajax listener="#{calendarioClienteBean.filtrarPorEstilista}" render="calendarioCliente" />
-                            </h:selectOneMenu>
-                        </div>
-                        <div class="controlesCliente">
-                            <p:commandButton value="‹" title="Anterior" action="#{calendarioClienteBean.anterior}" process="@this" update="calendarioCliente" styleClass="botonCalendario" />
-                            <p:commandButton value="Hoy" action="#{calendarioClienteBean.hoy}" process="@this" update="calendarioCliente" styleClass="botonCalendario botonHoy" />
-                            <p:commandButton value="›" title="Siguiente" action="#{calendarioClienteBean.siguiente}" process="@this" update="calendarioCliente" styleClass="botonCalendario" />
-                        </div>
-                        <div class="controlesCliente">
-                            <p:commandButton value="Mes" action="#{calendarioClienteBean.cambiarVista('MES')}" process="@this" update="calendarioCliente" styleClass="botonCalendario #{calendarioClienteBean.vista eq 'MES' ? 'vistaActiva' : ''}" />
-                            <p:commandButton value="Semana" action="#{calendarioClienteBean.cambiarVista('SEMANA')}" process="@this" update="calendarioCliente" styleClass="botonCalendario #{calendarioClienteBean.vista eq 'SEMANA' ? 'vistaActiva' : ''}" />
-                            <p:commandButton value="3 días" action="#{calendarioClienteBean.cambiarVista('TRES_DIAS')}" process="@this" update="calendarioCliente" styleClass="botonCalendario #{calendarioClienteBean.vista eq 'TRES_DIAS' ? 'vistaActiva' : ''}" />
-                            <p:commandButton value="Día" action="#{calendarioClienteBean.cambiarVista('DIA')}" process="@this" update="calendarioCliente" styleClass="botonCalendario #{calendarioClienteBean.vista eq 'DIA' ? 'vistaActiva' : ''}" />
-                        </div>
+                <div class="barraCalendario">
+                    <div class="controlesCalendario">
+                        <p:commandButton value="‹" action="#{calendarioClienteBean.anterior}" process="@this" update="calendarioCliente"/>
+                        <p:commandButton value="Hoy" action="#{calendarioClienteBean.hoy}" styleClass="btnHoy" process="@this" update="calendarioCliente"/>
+                        <p:commandButton value="›" action="#{calendarioClienteBean.siguiente}" process="@this" update="calendarioCliente"/>
                     </div>
-                    <ui:fragment rendered="#{calendarioClienteBean.vistaMes}">
-                        <div class="diasSemana"><div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div></div>
-                    </ui:fragment>
-                    <div class="#{calendarioClienteBean.vistaMes ? '' : 'vistaHorasCliente'}">
-                        <div class="#{calendarioClienteBean.vistaMes ? 'cuadricula' : 'cuadriculaHorasCliente'}"
-                             style="#{calendarioClienteBean.estiloCuadricula}">
-                            <ui:fragment rendered="#{not calendarioClienteBean.vistaMes}">
-                                <div class="etiquetaHorasCliente">
-                                    <span class="cabeceraHoraCliente">Hora</span>
-                                    <ui:repeat value="#{calendarioClienteBean.horas}" var="hora">
-                                        <div class="etiquetaHoraCliente">#{hora}</div>
-                                    </ui:repeat>
-                                </div>
-                            </ui:fragment>
+                    <div class="controlesCalendario">
+                        <p:commandButton value="Mes" action="#{calendarioClienteBean.cambiarVista('MES')}" styleClass="#{calendarioClienteBean.vista eq 'MES' ? 'vistaActiva' : ''}" process="@this" update="calendarioCliente"/>
+                        <p:commandButton value="Semana" action="#{calendarioClienteBean.cambiarVista('SEMANA')}" styleClass="#{calendarioClienteBean.vista eq 'SEMANA' ? 'vistaActiva' : ''}" process="@this" update="calendarioCliente"/>
+                        <p:commandButton value="3 días" action="#{calendarioClienteBean.cambiarVista('TRES_DIAS')}" styleClass="#{calendarioClienteBean.vista eq 'TRES_DIAS' ? 'vistaActiva' : ''}" process="@this" update="calendarioCliente"/>
+                        <p:commandButton value="Día" action="#{calendarioClienteBean.cambiarVista('DIA')}" styleClass="#{calendarioClienteBean.vista eq 'DIA' ? 'vistaActiva' : ''}" process="@this" update="calendarioCliente"/>
+                    </div>
+                </div>
+
+                <ui:fragment rendered="#{calendarioClienteBean.vistaMes}">
+                    <div class="vistaMes">
+                        <div class="diasSemana">
+                            <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
+                        </div>
+                        <div class="cuadriculaCalendario">
                             <ui:repeat value="#{calendarioClienteBean.dias}" var="dia">
-                                <div class="#{calendarioClienteBean.vistaMes ? 'diaCliente' : 'diaHorasCliente'} #{dia.hoy ? 'hoy' : ''} #{dia.pasado ? 'pasado' : ''} #{dia.mesActual ? '' : 'otroMes'}">
-                                    <span class="#{calendarioClienteBean.vistaMes ? 'numeroDia' : 'cabeceraHoraCliente'}">#{calendarioClienteBean.vistaMes ? dia.numero : dia.etiqueta}</span>
-                                    <div class="#{calendarioClienteBean.vistaMes ? '' : 'bloquesHoraCliente'}">
-                                        <ui:repeat value="#{dia.citas}" var="cita">
-                                            <p:commandLink rendered="#{cita.propia}" process="@this"
-                                                           update=":formCalendarioCliente:detalleCitaCliente"
-                                                           oncomplete="PF('detalleCitaCliente').show()" styleClass="eventoCliente"
-                                                           style="#{calendarioClienteBean.vistaMes ? '' : cita.estiloPosicion}" title="#{cita.horario}">
-                                                <f:setPropertyActionListener target="#{calendarioClienteBean.citaSeleccionada}" value="#{cita}" />
-                                                <strong>#{cita.hora}</strong><small class="tipoCitaCliente">Mi cita</small>
-                                            </p:commandLink>
-                                            <ui:fragment rendered="#{not cita.propia}">
-                                                <div class="eventoCliente ocupado" title="#{cita.horario}"
-                                                     style="#{calendarioClienteBean.vistaMes ? '' : cita.estiloPosicion}">
-                                                    <strong>#{cita.rangoHoras}</strong><small class="tipoCitaCliente">Ocupado</small>
-                                                </div>
-                                            </ui:fragment>
-                                        </ui:repeat>
-                                    </div>
+                                <div class="diaCalendario #{dia.sabado ? 'diaSabado' : ''} #{dia.hoy ? 'diaActual' : ''} #{dia.pasado ? 'diaPasado' : ''}"
+                                     style="#{dia.mesActual ? '' : 'opacity:.45;'}">
+                                    <span class="numeroDia">#{dia.numero}</span>
+                                    <ui:repeat value="#{dia.citas}" var="cita">
+                                        <ui:fragment rendered="#{cita.propia}">
+                                            <div class="evento" title="#{cita.horario}" style="#{cita.estado eq 'Pendiente' ? '--h:40;' : '--h:160;'}">
+                                                <p:commandLink styleClass="enlaceCita" process="@this" update=":formDetalle:detalleCita" oncomplete="abrirFormulario('formDetalle')">
+                                                    <f:setPropertyActionListener target="#{calendarioClienteBean.citaSeleccionada}" value="#{cita}"/>
+                                                    <strong>#{cita.hora}</strong>
+                                                    Cita con #{cita.estilista}
+                                                    <br/>
+                                                    <strong>#{cita.estado eq 'Pendiente' ? 'Pendiente' : 'Aceptada'}</strong>
+                                                </p:commandLink>
+                                            </div>
+                                        </ui:fragment>
+                                        <ui:fragment rendered="#{not cita.propia}">
+                                            <div class="evento" title="#{cita.horario}" style="--fondo:#EEEAF0;--borde:#C3B8C8;--texto:#504853;cursor:default;">
+                                                <strong>#{cita.rangoHoras}</strong>
+                                                Ocupado
+                                            </div>
+                                        </ui:fragment>
+                                    </ui:repeat>
                                 </div>
                             </ui:repeat>
                         </div>
                     </div>
-                </h:panelGroup>
-                <p:dialog id="detalleCitaCliente" widgetVar="detalleCitaCliente" header="Detalle de la cita" modal="true" resizable="false" draggable="false" styleClass="dialogoCita"><h:panelGroup rendered="#{not empty calendarioClienteBean.citaSeleccionada}" layout="block" styleClass="detalleCita"><span class="estadoCita">#{calendarioClienteBean.citaSeleccionada.estado}</span><div class="datoCita"><span>Fecha</span><strong>#{calendarioClienteBean.citaSeleccionada.fechaCompleta}</strong></div><div class="datoCita"><span>Horario</span><strong>#{calendarioClienteBean.citaSeleccionada.horario}</strong></div><div class="datoCita"><span>Servicios</span><strong>#{calendarioClienteBean.citaSeleccionada.servicios}</strong></div><div class="datoCita"><span>Empleado</span><strong>#{calendarioClienteBean.citaSeleccionada.estilista}</strong></div><div class="datoCita"><span>Total aproximado</span><strong>#{calendarioClienteBean.citaSeleccionada.precio}</strong></div></h:panelGroup></p:dialog>
-            </h:form>
-        </section>
+                </ui:fragment>
+
+                <ui:fragment rendered="#{not calendarioClienteBean.vistaMes}">
+                    <div class="vistaHoras">
+                        <div class="encabezadoHoras" style="grid-template-columns: 60px repeat(#{calendarioClienteBean.dias.size()}, 1fr);">
+                            <div></div>
+                            <ui:repeat value="#{calendarioClienteBean.dias}" var="col">
+                                <div class="encabezadoDiaHoras #{col.hoy ? 'hoy' : ''}">
+                                    <span class="dia">#{col.nombreDia}</span>
+                                    <span class="numero">#{col.numero}</span>
+                                </div>
+                            </ui:repeat>
+                        </div>
+
+                        <div class="cuerpoHoras" style="grid-template-columns: 60px repeat(#{calendarioClienteBean.dias.size()}, 1fr);">
+                            <div>
+                                <ui:repeat value="#{calendarioClienteBean.horas}" var="hora">
+                                    <div class="etiquetaHora">#{hora}</div>
+                                </ui:repeat>
+                            </div>
+
+                            <ui:repeat value="#{calendarioClienteBean.dias}" var="col">
+                                <div class="columnaDia #{col.finDeSemana ? 'finSemana' : ''} #{col.hoy ? 'hoy' : ''} #{col.pasado ? 'pasado' : ''}" style="height: 720px;">
+                                    <ui:repeat value="#{col.citas}" var="cita">
+                                        <ui:fragment rendered="#{cita.visibleEnHoras and cita.propia}">
+                                            <div class="evento" title="#{cita.horario}" style="#{cita.estiloPosicion}#{cita.estado eq 'Pendiente' ? '--h:40;' : '--h:160;'}">
+                                                <p:commandLink styleClass="enlaceCita" process="@this" update=":formDetalle:detalleCita" oncomplete="abrirFormulario('formDetalle')">
+                                                    <f:setPropertyActionListener target="#{calendarioClienteBean.citaSeleccionada}" value="#{cita}"/>
+                                                    <strong>#{cita.rangoHoras}</strong>
+                                                    Cita con #{cita.estilista}
+                                                    <br/>
+                                                    <strong>#{cita.estado eq 'Pendiente' ? 'Pendiente' : 'Aceptada'}</strong>
+                                                </p:commandLink>
+                                            </div>
+                                        </ui:fragment>
+                                        <ui:fragment rendered="#{cita.visibleEnHoras and not cita.propia}">
+                                            <div class="evento" title="#{cita.horario}" style="#{cita.estiloPosicion}--fondo:#EEEAF0;--borde:#C3B8C8;--texto:#504853;cursor:default;">
+                                                <strong>#{cita.rangoHoras}</strong>
+                                                Ocupado
+                                            </div>
+                                        </ui:fragment>
+                                    </ui:repeat>
+                                </div>
+                            </ui:repeat>
+                        </div>
+                    </div>
+                </ui:fragment>
+            </h:panelGroup>
+        </h:form>
+
+        <div class="fondoFormulario" id="fondoFormulario" onclick="cerrarFormulario()">
+            <div class="contenedor" onclick="event.stopPropagation()">
+                <h:form id="formDetalle" styleClass="panelFormulario">
+                    <h:panelGroup id="detalleCita" layout="block">
+                        <h:panelGroup layout="block" rendered="#{not empty calendarioClienteBean.citaSeleccionada}">
+                            <h2 class="h2aqua">Detalle de la cita</h2>
+                            <div class="datos">
+                                <div class="filaDoble">
+                                    <div class="campo aqua">
+                                        <label>Fecha</label>
+                                        <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.fechaCompleta}</div>
+                                    </div>
+                                    <div class="campo aqua">
+                                        <label>Horario</label>
+                                        <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.horario}</div>
+                                    </div>
+                                </div>
+                                <div class="filaDoble">
+                                    <div class="campo aqua">
+                                        <label>Empleado</label>
+                                        <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.estilista}</div>
+                                    </div>
+                                    <div class="campo aqua">
+                                        <label>Estado</label>
+                                        <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.estado}</div>
+                                    </div>
+                                </div>
+                                <div class="filaDoble">
+                                    <div class="campo aqua">
+                                        <label>Servicios</label>
+                                        <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.servicios}</div>
+                                    </div>
+                                    <div class="campo aqua">
+                                        <label>Total aproximado</label>
+                                        <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.precio}</div>
+                                    </div>
+                                </div>
+                                <div class="filaBotones">
+                                    <button type="button" class="btnRegistrar" onclick="cerrarFormulario()">Cerrar</button>
+                                </div>
+                            </div>
+                        </h:panelGroup>
+                    </h:panelGroup>
+                </h:form>
+            </div>
+        </div>
     </ui:define>
 </ui:composition>
