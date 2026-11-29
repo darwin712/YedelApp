@@ -15,6 +15,8 @@
 
     <ui:define name="contenido">
         <h:form id="formCalendarioCliente">
+            <p:messages id="mensajesCitaCliente" showDetail="true" closable="true" />
+
             <h:panelGroup id="calendarioCliente" layout="block" styleClass="contenedor calendario">
                 <div class="encabezadoCalendario">
                     <h2 class="tituloCalendario">#{calendarioClienteBean.titulo}</h2>
@@ -155,6 +157,21 @@
                                     </div>
                                 </div>
                                 <div class="filaBotones">
+                                    <p:commandButton value="Cancelar cita"
+                                                     rendered="#{calendarioClienteBean.citaSeleccionada.cancelable}"
+                                                     action="#{calendarioClienteBean.cancelarCitaSeleccionada}"
+                                                     process="@this"
+                                                     update=":formCalendarioCliente:calendarioCliente
+                                                             :formCalendarioCliente:mensajesCitaCliente
+                                                             :formDetalle:detalleCita"
+                                                     oncomplete="cerrarFormulario()"
+                                                     styleClass="btnRegistrar btnEliminar">
+
+                                        <p:confirm header="Confirmar cancelación"
+                                                   message="¿Estás seguro de que deseas cancelar esta cita?"
+                                                   icon="pi pi-exclamation-triangle" />
+
+                                    </p:commandButton>
                                     <button type="button" class="btnRegistrar" onclick="cerrarFormulario()">Cerrar</button>
                                 </div>
                             </div>
@@ -163,5 +180,9 @@
                 </h:form>
             </div>
         </div>
+        <p:confirmDialog global="true" appendTo="@(body)" showEffect="fade" hideEffect="fade" responsive="true" width="350">
+            <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no ui-button-flat" />
+            <p:commandButton value="Sí, cancelar" type="button" styleClass="ui-confirmdialog-yes" />
+        </p:confirmDialog>
     </ui:define>
 </ui:composition>

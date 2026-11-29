@@ -1,3 +1,4 @@
+
 package ui;
 
 import jakarta.annotation.PostConstruct;
@@ -7,6 +8,11 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
+
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import helper.notificacionCitasHelper;
+
 import mx.desarrollo.entity.Cita;
 import mx.desarrollo.entity.Estilista;
 import mx.desarrollo.entity.Servicio;
@@ -96,6 +102,7 @@ public class CalendarioClienteBean implements Serializable {
         } finally {
             em.close();
         }
+
         Map<Integer, List<Integer>> serviciosPorCita = obtenerServiciosPorCita(idCliente, desde, hasta);
         for (Cita cita : propias) {
             if (cita.getHoraInicio() == null) {
@@ -119,11 +126,15 @@ public class CalendarioClienteBean implements Serializable {
             String nombreServicios = nombresServicios.isEmpty() ? "Servicio por confirmar" : String.join(", ", nombresServicios);
             LocalDateTime inicio = cita.getFecha().atTime(cita.getHoraInicio());
             LocalDateTime fin = inicio.plusMinutes(duracion <= 0 ? 60 : duracion);
-            citas.add(new CitaCliente(cita.getId(), inicio, fin, nombreEstilista, nombreServicios, precio, cita.getEstado()));
+
+            citas.add(new CitaCliente(cita.getId(), cita.getIdEstilista(), inicio, fin,
+                    nombreEstilista, nombreServicios, precio, cita.getEstado()));
         }
+
         if (idEstilista != 0) {
             cargarOcupados(idCliente, idEstilista, desde, hasta);
         }
+
         citas.sort(Comparator.comparing(CitaCliente::getInicio));
     }
 
@@ -131,19 +142,22 @@ public class CalendarioClienteBean implements Serializable {
         EntityManager em = HibernateUtil.getEntityManager();
         try {
             List<Object[]> filas = em.createNativeQuery(
-                    "SELECT c.fecha, c.hora_inicio, SUM(s.duracion_min) FROM cita c "
-                            + "LEFT JOIN cita_servicio cs ON cs.id_cita = c.id_cita "
-                            + "LEFT JOIN servicio s ON s.id_servicio = cs.id_servicio "
-                            + "WHERE c.id_estilista = :estilista AND c.fecha BETWEEN :desde AND :hasta "
-                            + "AND c.hora_inicio IS NOT NULL AND (c.id_cliente IS NULL OR c.id_cliente <> :cliente) "
-                            + "AND (c.estado IS NULL OR LOWER(c.estado) <> 'cancelada') "
-                            + "GROUP BY c.id_cita, c.fecha, c.hora_inicio")
+                            "SELECT c.fecha, c.hora_inicio, SUM(s.duracion_min) FROM cita c "
+                                    + "LEFT JOIN cita_servicio cs ON cs.id_cita = c.id_cita "
+                                    + "LEFT JOIN servicio s ON s.id_servicio = cs.id_servicio "
+                                    + "WHERE c.id_estilista = :estilista AND c.fecha BETWEEN :desde AND :hasta "
+                                    + "AND c.hora_inicio IS NOT NULL AND (c.id_cliente IS NULL OR c.id_cliente <> :cliente) "
+                                    + "AND (c.estado IS NULL OR LOWER(c.estado) <> 'cancelada') "
+                                    + "GROUP BY c.id_cita, c.fecha, c.hora_inicio")
                     .setParameter("estilista", estilista).setParameter("cliente", cliente)
                     .setParameter("desde", desde).setParameter("hasta", hasta).getResultList();
+
             for (Object[] fila : filas) {
                 LocalDateTime inicio = LocalDate.parse(fila[0].toString()).atTime(LocalTime.parse(fila[1].toString()));
                 int duracion = fila[2] == null ? 0 : ((Number) fila[2]).intValue();
-                citas.add(new CitaCliente(null, inicio, inicio.plusMinutes(duracion > 0 ? duracion : 60),
+
+                citas.add(new CitaCliente(null, estilista, inicio,
+                        inicio.plusMinutes(duracion > 0 ? duracion : 60),
                         "", "", BigDecimal.ZERO, ""));
             }
         } finally {
@@ -191,7 +205,9 @@ public class CalendarioClienteBean implements Serializable {
         }
         int cantidad = isVistaMes() ? 42 : vista.getDias();
         cargarCitas(inicio, inicio.plusDays(cantidad - 1));
+
         citaSeleccionada = null;
+
         LocalDate hoy = LocalDate.now(zona);
 
         for (int i = 0; i < cantidad; i++) {
@@ -308,6 +324,54 @@ public class CalendarioClienteBean implements Serializable {
         this.citaSeleccionada = esCliente() && citaSeleccionada != null && citaSeleccionada.isPropia() ? citaSeleccionada : null;
     }
 
+    public void cancelarCitaSeleccionada() {
+        if (citaSeleccionada == null || !citaSeleccionada.isCancelable()) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(
+                            FacesMessage.SEVERITY_WARN,
+                            "No se pudo cancelar",
+                            "La cita seleccionada no puede cancelarse."
+                    ));
+            return;
+        }
+
+        try {
+            int idCita = citaSeleccionada.getId();
+            Integer idEstilista = citaSeleccionada.getIdEstilista();
+
+            String nombreCliente = (loginUI != null && loginUI.getCliente() != null && loginUI.getCliente().getNombre() != null) ? loginUI.getCliente().getNombre() : "Un cliente";
+
+            String nombreEstilista = citaSeleccionada.getEstilista();
+            String fecha = citaSeleccionada.getFechaCompleta();
+            String horario = citaSeleccionada.getHorario();
+            ServiceFacadeLocator.getInstanceFacadeCita().darDeBajaCita(idCita);
+
+            String texto = "El cliente " + nombreCliente
+                    + " ha cancelado una cita programada para el día "
+                    + fecha + " en el horario de " + horario + ".";
+
+            if (idEstilista != null) {
+                notificacionCitasHelper.registrarCancelacion(idEstilista, texto);
+            }
+            actualizarCalendario();
+
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(
+                            FacesMessage.SEVERITY_INFO,
+                            "Cita cancelada",
+                            "La cita se canceló correctamente y se notificó al estilista."
+                    ));
+
+        } catch (Exception e) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(
+                            FacesMessage.SEVERITY_ERROR,
+                            "Error al cancelar",
+                            "Ocurrió un problema al intentar cancelar la cita."
+                    ));
+        }
+    }
+
     public static class DiaCliente implements Serializable {
         private final LocalDate fecha;
         private final boolean hoy;
@@ -362,6 +426,8 @@ public class CalendarioClienteBean implements Serializable {
 
     public static class CitaCliente implements Serializable {
         private final Integer id;
+        private final Integer idEstilista;
+
         private final LocalDateTime inicio;
         private final LocalDateTime fin;
         private final String estilista;
@@ -371,8 +437,11 @@ public class CalendarioClienteBean implements Serializable {
         private int columna;
         private int columnas = 1;
 
-        public CitaCliente(Integer id, LocalDateTime inicio, LocalDateTime fin, String estilista, String servicios, BigDecimal precio, String estado) {
+        public CitaCliente(Integer id, Integer idEstilista, LocalDateTime inicio,
+                           LocalDateTime fin, String estilista, String servicios,
+                           BigDecimal precio, String estado) {
             this.id = id;
+            this.idEstilista = idEstilista;
             this.inicio = inicio;
             this.fin = fin;
             this.estilista = estilista;
@@ -383,6 +452,21 @@ public class CalendarioClienteBean implements Serializable {
 
         public boolean isPropia() {
             return id != null;
+        }
+
+        public boolean isCancelable() {
+            return isPropia()
+                    && inicio != null
+                    && inicio.isAfter(LocalDateTime.now(zona))
+                    && !"Cancelada".equalsIgnoreCase(estado);
+        }
+
+        public Integer getId() {
+            return id;
+        }
+
+        public Integer getIdEstilista() {
+            return idEstilista;
         }
 
         private long minutos(LocalDateTime momento) {
