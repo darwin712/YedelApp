@@ -6,6 +6,7 @@
 package ui;
 
 import helper.LoginHelper;
+import helper.notificacionCitasHelper;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.faces.application.FacesMessage;
@@ -31,6 +32,7 @@ public class LoginBeanUI implements Serializable{
     private String rol;
 
     private String alertaStockPendiente;
+    private String alertaCitasPendiente;
 
     
     public LoginBeanUI() {
@@ -99,6 +101,7 @@ public class LoginBeanUI implements Serializable{
 
     private void cargarAlertasStock() {
         alertaStockPendiente = null;
+        alertaCitasPendiente = null;
         boolean verTodos = isPrincipal();
         Integer miEstilista = getIdEstilista();
 
@@ -108,7 +111,7 @@ public class LoginBeanUI implements Serializable{
 
         StringBuilder mensaje = new StringBuilder();
 
-        //se arma el StringBuilder para la notificacion verificando si la cantidad actual es igual o menor a la minima
+        //se arma StringBuilder
         for (Estilista est : listaEstilistas) {
             if (!Boolean.TRUE.equals(est.getActivo())) {
                 continue;
@@ -148,6 +151,18 @@ public class LoginBeanUI implements Serializable{
         if (mensaje.length() > 0) {
             alertaStockPendiente = mensaje.toString();
         }
+
+        List<String> canceladas = notificacionCitasHelper.extraerPendientes(verTodos, miEstilista);
+        if (!canceladas.isEmpty()) {
+            StringBuilder mensajeCitas = new StringBuilder();
+            for (String linea : canceladas) {
+                if (mensajeCitas.length() > 0) {
+                    mensajeCitas.append("\n");
+                }
+                mensajeCitas.append(linea);
+            }
+            alertaCitasPendiente = mensajeCitas.toString();
+        }
     }
 
     private Producto buscarProductoPorId(List<Producto> listaProductos, Integer idProducto) {
@@ -163,11 +178,22 @@ public class LoginBeanUI implements Serializable{
     }
 
     public void mostrarAlertas() {
+        FacesContext context = FacesContext.getCurrentInstance();
+
         if (alertaStockPendiente != null) {
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(
+            context.addMessage(null, new FacesMessage(
                     FacesMessage.SEVERITY_WARN,
-                    "Alerta: Falta de Stock", alertaStockPendiente));
+                    "Alerta: Falta de Stock",
+                    alertaStockPendiente));
             alertaStockPendiente = null;
+        }
+
+        if (alertaCitasPendiente != null) {
+            context.addMessage(null, new FacesMessage(
+                    FacesMessage.SEVERITY_WARN,
+                    "Alerta: Citas Canceladas",
+                    alertaCitasPendiente));
+            alertaCitasPendiente = null;
         }
     }
 

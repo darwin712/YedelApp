@@ -1,10 +1,14 @@
 package ui;
 
+import helper.notificacionCitasHelper;
 import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
 import mx.desarrollo.entity.Cita;
 import mx.desarrollo.entity.Estilista;
 import mx.desarrollo.entity.Servicio;
@@ -87,7 +91,7 @@ public class CalendarioClienteBean implements Serializable {
             String nombreServicios = nombresServicios.isEmpty() ? "Servicio por confirmar" : String.join(", ", nombresServicios);
             LocalDateTime inicio = cita.getFecha().atTime(cita.getHoraInicio());
             LocalDateTime fin = inicio.plusMinutes(duracion <= 0 ? 60 : duracion);
-            citas.add(new CitaCliente(cita.getId(), inicio, fin, nombreEstilista, nombreServicios, precio, cita.getEstado()));
+            citas.add(new CitaCliente(cita.getId(), cita.getIdEstilista(), inicio, fin, nombreEstilista, nombreServicios, precio, cita.getEstado()));
         }
         citas.sort(Comparator.comparing(CitaCliente::getInicio));
     }
@@ -119,6 +123,47 @@ public class CalendarioClienteBean implements Serializable {
             nombre.append(" ").append(estilista.getApellidoM());
         }
         return nombre.toString().trim();
+    }
+
+    public void cancelarCitaSeleccionada() {
+        if (citaSeleccionada == null || citaSeleccionada.getId() == null) {
+            return;
+        }
+
+        Cita citaBD = null;
+        for (Cita cita : ServiceFacadeLocator.getInstanceFacadeCita().findAll()) {
+            if (citaSeleccionada.getId().equals(cita.getId())) {
+                citaBD = cita;
+                break;
+            }
+        }
+
+        if (citaBD == null) {
+            return;
+        }
+
+        ServiceFacadeLocator.getInstanceFacadeCita().eliminarCita(citaBD);
+
+        Integer idEstilista = citaSeleccionada.getIdEstilista();
+        String nombreCliente = (loginUI != null && loginUI.getCliente() != null && loginUI.getCliente().getNombre() != null)
+                ? loginUI.getCliente().getNombre()
+                : "Un cliente";
+        String nombreEstilista = citaSeleccionada.getEstilista() != null ? citaSeleccionada.getEstilista() : "";
+        String fecha = citaSeleccionada.getInicio().toLocalDate().toString();
+        String horaInicio = citaSeleccionada.getInicio().toLocalTime().toString();
+
+        String texto = nombreCliente + " canceló su cita del día" + fecha
+                + " a las " + horaInicio
+                + (nombreEstilista.isEmpty() ? "" : " (Estilista: " + nombreEstilista + ")");
+
+        notificacionCitasHelper.registrarCancelacion(idEstilista, texto);
+
+        cargarCitas();
+        actualizarCalendario();
+        citaSeleccionada = null;
+
+        FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_INFO, "Cita cancelada", "Tu cita ha sido cancelada correctamente."));
     }
 
     private void actualizarCalendario() {
@@ -210,6 +255,7 @@ public class CalendarioClienteBean implements Serializable {
 
     public static class CitaCliente implements Serializable {
         private final Integer id;
+        private final Integer idEstilista;
         private final LocalDateTime inicio;
         private final LocalDateTime fin;
         private final String estilista;
@@ -217,8 +263,9 @@ public class CalendarioClienteBean implements Serializable {
         private final BigDecimal precio;
         private final String estado;
 
-        public CitaCliente(Integer id, LocalDateTime inicio, LocalDateTime fin, String estilista, String servicios, BigDecimal precio, String estado) {
+        public CitaCliente(Integer id, Integer idEstilista, LocalDateTime inicio, LocalDateTime fin, String estilista, String servicios, BigDecimal precio, String estado) {
             this.id = id;
+            this.idEstilista = idEstilista;
             this.inicio = inicio;
             this.fin = fin;
             this.estilista = estilista;
@@ -229,6 +276,14 @@ public class CalendarioClienteBean implements Serializable {
 
         public Integer getId() {
             return id;
+        }
+
+        public Integer getIdEstilista() {
+            return idEstilista;
+        }
+
+        public boolean isCancelable() {
+            return !"Cancelada".equalsIgnoreCase(estado);
         }
 
         public LocalDateTime getInicio() {
