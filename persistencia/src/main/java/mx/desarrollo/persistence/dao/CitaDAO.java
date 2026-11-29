@@ -192,5 +192,40 @@ public class CitaDAO extends AbstractDAO<Cita> {
         citaOpt.ifPresent(this::delete);
     }
 
+    public boolean perteneceACliente(Integer idCita, Integer idCliente) {
+        return execute(em -> {
+            Cita cita = em.find(Cita.class, idCita);
+            return cita != null && idCliente != null && idCliente.equals(cita.getIdCliente());
+        });
+    }
+
+    public boolean actualizarCitaCliente(Integer idCita, Integer idCliente, Integer idEstilista,
+                                         LocalDate fecha, LocalTime horaInicio, List<Integer> idsServicios) {
+        return execute(em -> {
+            Cita cita = em.find(Cita.class, idCita);
+            if (cita == null || idCliente == null || !idCliente.equals(cita.getIdCliente())) {
+                return false;
+            }
+
+            cita.setIdEstilista(idEstilista);
+            cita.setFecha(fecha);
+            cita.setHoraInicio(horaInicio);
+            em.flush();
+
+            em.createNativeQuery("DELETE FROM cita_servicio WHERE id_cita = ?")
+                    .setParameter(1, idCita)
+                    .executeUpdate();
+
+            if (idsServicios != null) {
+                for (Integer idServicio : idsServicios) {
+                    em.createNativeQuery("INSERT INTO cita_servicio (id_cita, id_servicio) VALUES (?, ?)")
+                            .setParameter(1, idCita)
+                            .setParameter(2, idServicio)
+                            .executeUpdate();
+                }
+            }
+            return true;
+        });
+    }
 
 }
