@@ -303,6 +303,17 @@
                     </div>
                 </ui:fragment>
             </h:panelGroup>
+
+            <p:dataTable value="#{calendarioClienteBean.proximasCitas}" var="c"
+                         emptyMessage="No tienes citas próximas">
+                <p:column headerText="Fecha"><h:outputText value="#{c.fechaCompleta}"/></p:column>
+                <p:column headerText="Horario"><h:outputText value="#{c.horario}"/></p:column>
+                <p:column headerText="Estilista"><h:outputText value="#{c.estilista}"/></p:column>
+                <p:column headerText="Servicios"><h:outputText value="#{c.servicios}"/></p:column>
+                <p:column headerText="Estado"><h:outputText value="#{c.estado}"/></p:column>
+            </p:dataTable>
+
+
         </h:form>
 
         <div class="fondoFormulario" id="fondoFormulario" onclick="cerrarFormulario()">

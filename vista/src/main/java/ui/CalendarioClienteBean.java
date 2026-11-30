@@ -176,6 +176,16 @@ public class CalendarioClienteBean implements Serializable {
         }
     }
 
+    public List<CitaCliente> getProximasCitas() {
+        if (!esCliente()) return new ArrayList<>();
+        LocalDate hoy = LocalDate.now(zona);
+        cargarCitas(hoy, hoy.plusMonths(6));
+        return citas.stream()
+                .filter(CitaCliente::isPropia)
+                .filter(c -> !"Cancelada".equalsIgnoreCase(c.getEstado()))
+                .collect(java.util.stream.Collectors.toList());
+    }
+
     private Map<Integer, List<Integer>> obtenerServiciosPorCita(Integer cliente, LocalDate desde, LocalDate hasta) {
         Map<Integer, List<Integer>> mapa = new HashMap<>();
         EntityManager em = HibernateUtil.getEntityManager();
