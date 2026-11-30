@@ -34,6 +34,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import helper.DispositivoHelper;
 
 @Named("calendarioClienteBean")
 @ViewScoped
@@ -46,7 +47,7 @@ public class CalendarioClienteBean implements Serializable {
     private static final Locale esp = new Locale("es", "MX");
 
     private LocalDate fechaReferencia;
-    private CalendarioCitasBean.Vista vista = CalendarioCitasBean.Vista.SEMANA;
+    private CalendarioCitasBean.Vista vista = DispositivoHelper.esMovil() ? CalendarioCitasBean.Vista.TRES_DIAS : CalendarioCitasBean.Vista.SEMANA;
     private Integer estilistaSeleccionado = 0;
     private List<SelectItem> opcionesEstilistas = new ArrayList<>();
     private List<DiaCliente> dias = new ArrayList<>();

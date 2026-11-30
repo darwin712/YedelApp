@@ -29,6 +29,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import helper.notificacionCitasHelper;
+import helper.DispositivoHelper;
 
 @Named("solicitudCita")
 @ViewScoped
@@ -53,7 +54,7 @@ public class SolicitudCitaBean implements Serializable {
     private int duracionTotal;
 
     private LocalDate fechaReferencia;
-    private String vista = "SEMANA";
+    private String vista = DispositivoHelper.esMovil() ? "TRES_DIAS" : "SEMANA";
     private List<Dia> dias = new ArrayList<>();
     private Bloque citaSeleccionada;
 

@@ -29,6 +29,7 @@ import mx.desarrollo.entity.Servicio;
 import mx.desarrollo.entity.Estilista;
 import mx.desarrollo.integration.ServiceFacadeLocator;
 import mx.desarrollo.persistence.persistence.HibernateUtil;
+import helper.DispositivoHelper;
 
 @Named("gestionCitasBean")
 @ViewScoped
@@ -60,7 +61,7 @@ public class CalendarioCitasBean implements Serializable {
         }
     }
 
-    private Vista vista = Vista.SEMANA;
+    private Vista vista = DispositivoHelper.esMovil() ? Vista.TRES_DIAS : Vista.SEMANA;
     private LocalDate fechaReferencia;
 
     private List<CitaVista> citas = new ArrayList<>();
