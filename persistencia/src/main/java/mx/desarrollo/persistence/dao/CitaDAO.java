@@ -203,7 +203,7 @@ public class CitaDAO extends AbstractDAO<Cita> {
                                          LocalDate fecha, LocalTime horaInicio, List<Integer> idsServicios) {
         return execute(em -> {
             Cita cita = em.find(Cita.class, idCita);
-            if (cita == null || idCliente == null || !idCliente.equals(cita.getIdCliente())) {
+            if (cita == null || idCliente == null || !idCliente.equals(cita.getIdCliente()) || "Cancelada".equalsIgnoreCase(cita.getEstado())) {
                 return false;
             }
 

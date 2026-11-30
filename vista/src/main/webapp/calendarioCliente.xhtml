@@ -14,6 +14,192 @@
     </f:metadata>
 
     <ui:define name="contenido">
+        <style>
+            .btnRegistrar.btnEliminar {
+                --relleno: #E0457B;
+                --relleno-h: #C93468;
+                --borde: #E0457B;
+            }
+
+            .horarioHora{
+                display: flex !important;
+                width: 100% !important;
+                min-width: 0;
+            }
+
+            .horarioHora .ui-inputfield{
+                width: calc(100% - 38px) !important;
+                min-width: 0;
+                border-radius: 10px 0 0 10px !important;
+            }
+
+            .horarioHora .ui-datepicker-trigger{
+                width: 38px !important;
+                min-width: 38px !important;
+                margin: 0 !important;
+                border-color: #D6249F !important;
+                border-radius: 0 10px 10px 0 !important;
+                background: #D6249F !important;
+                color: #FFFFFF !important;
+            }
+
+            .horarioHora .ui-inputfield{
+                border-color: #E4D9EC !important;
+                color: #78155b;
+            }
+
+            .horarioHora .ui-inputfield:enabled:hover,
+            .horarioHora .ui-inputfield:enabled:focus{
+                border-color: #D6249F !important;
+                box-shadow: 0 0 0 1px rgba(214, 36, 159, 0.18) !important;
+            }
+
+            .ui-datepicker,
+            .p-datepicker.p-component:not(.ui-calendar),
+            .ui-selectcheckboxmenu-panel,
+            .ui-selectonemenu-panel{
+                z-index: 3000 !important;
+            }
+
+            .horarioFila{
+                display: grid;
+                grid-template-columns: 200px minmax(0, 1fr);
+                align-items: center;
+                gap: 6px;
+                padding: 12px;
+                border-radius: 12px;
+                background-color: #FDF2F9;
+            }
+
+            .horarioDia{
+                color: #78155b;
+                font-weight: bold;
+            }
+
+            .ui-selectcheckboxmenu.custom-select{
+                display: flex;
+                align-items: center;
+                width: 100%;
+                height: 46px;
+                box-sizing: border-box;
+                border: 3px solid transparent;
+                border-radius: 14px;
+                background: linear-gradient(white, white) padding-box,
+                linear-gradient(#E4D9EC, #E4D9EC) border-box;
+                box-shadow: none;
+                transition: box-shadow 0.2s;
+            }
+            .ui-selectcheckboxmenu.custom-select .ui-selectcheckboxmenu-label-container{
+                flex: 1;
+                background: transparent;
+                border: 0;
+            }
+            .ui-selectcheckboxmenu.custom-select .ui-selectcheckboxmenu-label{
+                padding: 0 16px;
+                background: transparent;
+                color: #78155b;
+                font-family: Arial, sans-serif;
+                font-size: 14px;
+                font-weight: normal;
+            }
+            .ui-selectcheckboxmenu.custom-select .ui-selectcheckboxmenu-trigger{
+                background: transparent;
+                border: 0;
+                box-shadow: none;
+                color: #D6249F;
+            }
+            .ui-selectcheckboxmenu.custom-select:not(.ui-state-disabled):hover,
+            .ui-selectcheckboxmenu.custom-select.ui-state-focus{
+                background: linear-gradient(white, white) padding-box,
+                linear-gradient(90deg, #D6249F, #B58CFF, #8FE9E5) border-box;
+                box-shadow: 0 6px 18px rgba(214, 36, 159, 0.16);
+            }
+
+            .custom-select-panel{
+                border: 2px solid #E4D9EC;
+                border-radius: 14px;
+                background: #FFFFFF;
+                box-shadow: 0 8px 24px rgba(120, 21, 91, 0.15);
+                overflow: hidden;
+                z-index: 3000;
+            }
+            .custom-select-panel .ui-selectcheckboxmenu-header{
+                background: #FDF2F9;
+                border: 0;
+                border-bottom: 1px solid #E4D9EC;
+            }
+            .custom-select-panel .ui-selectcheckboxmenu-filter-container .ui-inputfield{
+                border: 2px solid #E4D9EC;
+                border-radius: 10px;
+                background: #FFFFFF;
+                color: #78155b;
+                box-shadow: none;
+            }
+            .custom-select-panel .ui-selectcheckboxmenu-filter-container .ui-inputfield:focus{
+                border-color: #D6249F;
+            }
+            .custom-select-panel .ui-selectcheckboxmenu-close{
+                color: #D6249F;
+            }
+            .custom-select-panel .ui-selectcheckboxmenu-items-wrapper{
+                background: #FFFFFF;
+            }
+            .custom-select-panel .ui-selectcheckboxmenu-item{
+                color: #78155b;
+                font-family: inherit;
+                background: white;
+                border: 0;
+                text-shadow: non;
+            }
+            .custom-select-panel .ui-selectcheckboxmenu-item:hover{
+                background: #FDF2F9;
+            }
+
+            .custom-select-panel .ui-chkbox-box{
+                display: grid;
+                place-items: center;
+                width: 22px;
+                height: 22px;
+                box-sizing: border-box;
+                border: 3px solid #E4D9EC;
+                border-radius: 7px;
+                background: #FFFFFF;
+                background-image: none;
+                box-shadow: none;
+            }
+
+            .custom-select-panel .ui-chkbox-box .ui-chkbox-icon{
+                display: none;
+            }
+
+            .custom-select-panel .ui-chkbox-box.ui-state-active{
+                background: #D6249F;
+                border-color: #D6249F;
+            }
+
+            .custom-select-panel .ui-chkbox-box.ui-state-active::after{
+                content: "";
+                width: 5px;
+                height: 10px;
+                border: solid #FFFFFF;
+                border-width: 0 2px 2px 0;
+                transform: rotate(45deg) translate(-1px, -1px);
+            }
+
+            .custom-select-panel .ui-chkbox-icon{
+                color: #FFFFFF;
+            }
+
+            @media (max-width: 768px) {
+                .fondoFormulario .ui-datepicker,
+                .fondoFormulario .ui-inputfield,
+                .fondoFormulario .ui-selectonemenu,
+                .fondoFormulario .ui-selectcheckboxmenu {
+                    width: 100%;
+                    max-width: 100%;
+                }
+            }
+        </style>
         <h:form id="formCalendarioCliente">
             <p:messages id="mensajesCitaCliente" showDetail="true" closable="true" />
 
@@ -124,57 +310,134 @@
                 <h:form id="formDetalle" styleClass="panelFormulario">
                     <h:panelGroup id="detalleCita" layout="block">
                         <h:panelGroup layout="block" rendered="#{not empty calendarioClienteBean.citaSeleccionada}">
-                            <h2 class="h2aqua">Detalle de la cita</h2>
-                            <div class="datos">
-                                <div class="filaDoble">
-                                    <div class="campo aqua">
-                                        <label>Fecha</label>
-                                        <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.fechaCompleta}</div>
+                            <h:panelGroup layout="block" rendered="#{not calendarioClienteBean.editando}">
+                                <h2 class="h2aqua">Detalle de la cita</h2>
+                                <div class="datos">
+                                    <div class="filaDoble">
+                                        <div class="campo aqua">
+                                            <label>Fecha</label>
+                                            <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.fechaCompleta}</div>
+                                        </div>
+                                        <div class="campo aqua">
+                                            <label>Horario</label>
+                                            <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.horario}</div>
+                                        </div>
                                     </div>
-                                    <div class="campo aqua">
-                                        <label>Horario</label>
-                                        <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.horario}</div>
+                                    <div class="filaDoble">
+                                        <div class="campo aqua">
+                                            <label>Empleado</label>
+                                            <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.estilista}</div>
+                                        </div>
+                                        <div class="campo aqua">
+                                            <label>Estado</label>
+                                            <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.estado}</div>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="filaDoble">
-                                    <div class="campo aqua">
-                                        <label>Empleado</label>
-                                        <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.estilista}</div>
+                                    <div class="filaDoble">
+                                        <div class="campo aqua">
+                                            <label>Servicios</label>
+                                            <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.servicios}</div>
+                                        </div>
+                                        <div class="campo aqua">
+                                            <label>Total aproximado</label>
+                                            <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.precio}</div>
+                                        </div>
                                     </div>
-                                    <div class="campo aqua">
-                                        <label>Estado</label>
-                                        <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.estado}</div>
-                                    </div>
-                                </div>
-                                <div class="filaDoble">
-                                    <div class="campo aqua">
-                                        <label>Servicios</label>
-                                        <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.servicios}</div>
-                                    </div>
-                                    <div class="campo aqua">
-                                        <label>Total aproximado</label>
-                                        <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.precio}</div>
-                                    </div>
-                                </div>
-                                <div class="filaBotones">
-                                    <p:commandButton value="Cancelar cita"
-                                                     rendered="#{calendarioClienteBean.citaSeleccionada.cancelable}"
-                                                     action="#{calendarioClienteBean.cancelarCitaSeleccionada}"
-                                                     process="@this"
-                                                     update=":formCalendarioCliente:calendarioCliente
+                                    <div class="filaBotones">
+                                        <p:commandButton value="Modificar" styleClass="btnRegistrar"
+                                                         rendered="#{calendarioClienteBean.citaSeleccionada.modificable}"
+                                                         action="#{calendarioClienteBean.iniciarEdicion}"
+                                                         process="@this"
+                                                         update=":formDetalle:detalleCita" />
+
+                                        <p:commandButton value="Cancelar cita"
+                                                         rendered="#{calendarioClienteBean.citaSeleccionada.cancelable}"
+                                                         action="#{calendarioClienteBean.cancelarCitaSeleccionada}"
+                                                         process="@this"
+                                                         update=":formCalendarioCliente:calendarioCliente
                                                              :formCalendarioCliente:mensajesCitaCliente
                                                              :formDetalle:detalleCita"
-                                                     oncomplete="cerrarFormulario()"
-                                                     styleClass="btnRegistrar btnEliminar">
+                                                         oncomplete="cerrarFormulario()"
+                                                         styleClass="btnRegistrar btnEliminar">
 
-                                        <p:confirm header="Confirmar cancelación"
-                                                   message="¿Estás seguro de que deseas cancelar esta cita?"
-                                                   icon="pi pi-exclamation-triangle" />
+                                            <p:confirm header="Confirmar cancelación"
+                                                       message="¿Estás seguro de que deseas cancelar esta cita?"
+                                                       icon="pi pi-exclamation-triangle" />
 
-                                    </p:commandButton>
-                                    <button type="button" class="btnRegistrar" onclick="cerrarFormulario()">Cerrar</button>
+                                        </p:commandButton>
+                                        <button type="button" class="btnRegistrar" onclick="cerrarFormulario()">Cerrar</button>
+                                    </div>
                                 </div>
-                            </div>
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" rendered="#{calendarioClienteBean.editando}">
+                                <h2 class="h2aqua">Modificar cita</h2>
+                                <div class="datos">
+                                    <div class="filaDoble">
+                                        <div class="campo aqua">
+                                            <h:outputLabel for="edTipoServicio" value="Servicios" />
+                                            <p:selectCheckboxMenu id="edTipoServicio" value="#{calendarioClienteBean.edicionServicios}"
+                                                                  label="Seleccione sus servicios" styleClass="custom-select" panelStyleClass="custom-select-panel"
+                                                                  filter="true" filterMatchMode="contains" selectionLimit="5"
+                                                                  selectionLimitMessage="Solo puedes seleccionar un máximo de 5 servicios.">
+                                                <f:selectItems value="#{calendarioClienteBean.edicionListaServicios}" var="servicio"
+                                                               itemLabel="#{servicio.nombre} ($#{servicio.precio} - #{servicio.duracionMin} min)" itemValue="#{servicio.id}" />
+                                                <p:ajax event="change" listener="#{calendarioClienteBean.calcularTotalesEdicion}" update="edCosto edDuracion" />
+                                                <p:ajax event="toggleSelect" listener="#{calendarioClienteBean.calcularTotalesEdicion}" update="edCosto edDuracion" />
+                                            </p:selectCheckboxMenu>
+                                        </div>
+                                        <div class="campo aqua">
+                                            <div class="campo aqua">
+                                                <label>Empleado</label>
+                                                <div class="valorDato">#{calendarioClienteBean.citaSeleccionada.estilista}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="filaDoble">
+                                        <div class="campo aqua">
+                                            <label>Costo aproximado</label>
+                                            <div class="valorDato">
+                                                <h:outputText id="edCosto" value="#{calendarioClienteBean.edicionPrecio}">
+                                                    <f:convertNumber type="currency" currencySymbol="$" />
+                                                </h:outputText>
+                                            </div>
+                                        </div>
+                                        <div class="campo aqua">
+                                            <label>Duración estimada</label>
+                                            <div class="valorDato">
+                                                <h:outputText id="edDuracion" value="#{calendarioClienteBean.edicionDuracion} min" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="filaDoble">
+                                        <div class="horarioFila">
+                                            <span class="horarioDia">Hora de inicio</span>
+                                            <p:datePicker id="edHora" value="#{calendarioClienteBean.edicionHora}" timeOnly="true" pattern="HH:mm"
+                                                          showIcon="true" icon="pi pi-clock" stepMinute="30" styleClass="horarioHora"/>
+                                        </div>
+                                        <div class="horarioFila">
+                                            <span class="horarioDia">Fecha</span>
+                                            <p:datePicker id="edFecha" value="#{calendarioClienteBean.edicionFecha}" pattern="dd/MM/yyyy"
+                                                          showIcon="true" readonlyInput="true" mindate="#{calendarioClienteBean.fechaMinima}" styleClass="horarioHora"/>
+                                        </div>
+                                    </div>
+
+                                    <p:messages id="mensajesEdicionCliente" showDetail="true" closable="true">
+                                        <p:autoUpdate />
+                                    </p:messages>
+
+                                    <div class="filaBotones">
+                                        <p:commandButton value="Guardar cambios" styleClass="btnRegistrar"
+                                                         action="#{calendarioClienteBean.guardarEdicion}"
+                                                         process="@form"
+                                                         update=":formDetalle:detalleCita :formCalendarioCliente:calendarioCliente :formCalendarioCliente:mensajesCitaCliente"
+                                                         oncomplete="if (args &amp;&amp; args.errorOcurred === false) { cerrarFormulario(); }" />
+                                        <p:commandButton value="Volver" styleClass="btnRegistrar" action="#{calendarioClienteBean.cancelarEdicion}"
+                                                         process="@this" update=":formDetalle:detalleCita" />
+                                    </div>
+                                </div>
+                            </h:panelGroup>
                         </h:panelGroup>
                     </h:panelGroup>
                 </h:form>

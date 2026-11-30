@@ -8,6 +8,9 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
+import mx.desarrollo.entity.Horario;
+import org.primefaces.PrimeFaces;
+import java.util.Optional;
 
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -49,6 +52,14 @@ public class CalendarioClienteBean implements Serializable {
     private List<DiaCliente> dias = new ArrayList<>();
     private List<CitaCliente> citas = new ArrayList<>();
     private CitaCliente citaSeleccionada;
+    private boolean editando;
+    private Integer edicionEstilista;
+    private List<Integer> edicionServicios = new ArrayList<>();
+    private LocalDate edicionFecha;
+    private LocalTime edicionHora;
+    private BigDecimal edicionPrecio = BigDecimal.ZERO;
+    private int edicionDuracion = 0;
+    private List<Servicio> edicionListaServicios = new ArrayList<>();
 
     @PostConstruct
     public void init() {
@@ -207,6 +218,7 @@ public class CalendarioClienteBean implements Serializable {
         cargarCitas(inicio, inicio.plusDays(cantidad - 1));
 
         citaSeleccionada = null;
+        editando = false;
 
         LocalDate hoy = LocalDate.now(zona);
 
@@ -322,6 +334,199 @@ public class CalendarioClienteBean implements Serializable {
 
     public void setCitaSeleccionada(CitaCliente citaSeleccionada) {
         this.citaSeleccionada = esCliente() && citaSeleccionada != null && citaSeleccionada.isPropia() ? citaSeleccionada : null;
+        this.editando = false;
+    }
+
+    public boolean isEditando() {
+        return editando;
+    }
+    public Integer getEdicionEstilista() {
+        return edicionEstilista;
+    }
+    public void setEdicionEstilista(Integer v) {
+        this.edicionEstilista = v;
+    }
+    public List<Integer> getEdicionServicios() {
+        return edicionServicios;
+    }
+    public void setEdicionServicios(List<Integer> v) {
+        this.edicionServicios = v;
+    }
+    public LocalDate getEdicionFecha() {
+        return edicionFecha;
+    }
+    public void setEdicionFecha(LocalDate v) {
+        this.edicionFecha = v;
+    }
+    public LocalTime getEdicionHora() {
+        return edicionHora;
+    }
+    public void setEdicionHora(LocalTime v) {
+        this.edicionHora = v;
+    }
+    public BigDecimal getEdicionPrecio() {
+        return edicionPrecio;
+    }
+    public int getEdicionDuracion() {
+        return edicionDuracion;
+    }
+    public List<Servicio> getEdicionListaServicios() {
+        return edicionListaServicios;
+    }
+    public LocalDate getFechaMinima() {
+        return LocalDate.now(zona);
+    }
+
+    public void iniciarEdicion() {
+        if (!esCliente() || citaSeleccionada == null || !citaSeleccionada.isModificable()) {
+            errorEdicion("Esta cita ya no se puede modificar.");
+            return;
+        }
+        edicionEstilista = citaSeleccionada.getIdEstilista();
+        edicionFecha = citaSeleccionada.getInicio().toLocalDate();
+        edicionHora = citaSeleccionada.getInicio().toLocalTime();
+        cargarServiciosEdicion();
+        edicionServicios = new ArrayList<>(obtenerServiciosPorCita(loginUI.getCliente().getId(), edicionFecha, edicionFecha).getOrDefault(citaSeleccionada.getId(), new ArrayList<>()));
+        calcularTotalesEdicion();
+        editando = true;
+    }
+
+    public void cancelarEdicion() {
+        editando = false;
+    }
+
+    public void onEstilistaEdicionChange() {
+        cargarServiciosEdicion();
+        edicionServicios = new ArrayList<>();
+        calcularTotalesEdicion();
+    }
+
+    private void cargarServiciosEdicion() {
+        List<Servicio> lista = edicionEstilista == null ? null : ServiceFacadeLocator.getInstanceFacadeServicio().obtenerServiciosPorEstilista(edicionEstilista);
+        edicionListaServicios = lista != null ? lista : new ArrayList<>();
+    }
+
+    public void calcularTotalesEdicion() {
+        edicionPrecio = BigDecimal.ZERO;
+        edicionDuracion = 0;
+        for (Integer idSel : edicionServicios) {
+            for (Servicio s : edicionListaServicios) {
+                if (s.getId().equals(idSel)) {
+                    if (s.getPrecio() != null) edicionPrecio = edicionPrecio.add(s.getPrecio());
+                    if (s.getDuracionMin() != null) edicionDuracion += s.getDuracionMin();
+                    break;
+                }
+            }
+        }
+    }
+
+    public void guardarEdicion() {
+        try {
+            if (!esCliente() || citaSeleccionada == null || !citaSeleccionada.isModificable()) {
+                errorEdicion("Esta cita ya no se puede modificar.");
+                return;
+            }
+            Integer idCita = citaSeleccionada.getId();
+            Integer idCliente = loginUI.getCliente().getId();
+            edicionEstilista = citaSeleccionada.getIdEstilista();
+
+            if (edicionEstilista == null) {
+                errorEdicion("Debe seleccionar un empleado."); return;
+            }
+            if (edicionServicios == null || edicionServicios.isEmpty()) {
+                errorEdicion("Debe seleccionar al menos un servicio."); return;
+            }
+            for (Integer id : edicionServicios) {
+                if (edicionListaServicios.stream().noneMatch(s -> id.equals(s.getId()))) {
+                    errorEdicion("Hay un servicio que el empleado no ofrece.");
+                    return;
+                }
+            }
+            if (edicionFecha == null) {
+                errorEdicion("Debe seleccionar la fecha."); return;
+            }
+            if (edicionHora == null) {
+                errorEdicion("Debe seleccionar la hora de inicio."); return;
+            }
+
+            calcularTotalesEdicion();
+            LocalTime fin = edicionHora.plusMinutes(edicionDuracion);
+
+            if (LocalDateTime.of(edicionFecha, edicionHora).isBefore(LocalDateTime.now(zona))) {
+                errorEdicion("La fecha y hora no pueden ser anteriores al momento actual.");
+                return;
+            }
+            if (edicionHora.isBefore(LocalTime.of(8, 0)) || fin.isBefore(edicionHora) || fin.isAfter(LocalTime.of(20, 0))) {
+                errorEdicion("El salón atiende de 8:00 a 20:00 hrs y la cita debe terminar dentro de ese horario.");
+                return;
+            }
+            if (!horarioDisponibleEdicion(edicionFecha, edicionHora, fin)) {
+                errorEdicion("La cita está fuera del horario del empleado.");
+                return;
+            }
+
+            var facade = ServiceFacadeLocator.getInstanceFacadeCita();
+            if (facade.traslapeEstilista(edicionEstilista, edicionFecha, edicionHora, fin, idCita)) {
+                errorEdicion("El empleado ya tiene una cita ocupada en ese horario.");
+                return;
+            }
+            if (facade.traslapeCliente(idCliente, edicionFecha, edicionHora, fin, idCita)) {
+                errorEdicion("Ya tienes otra cita en ese horario.");
+                return;
+            }
+
+            Integer estilistaAnterior = citaSeleccionada.getIdEstilista();
+            String anterior = citaSeleccionada.getFechaCompleta() + " (" + citaSeleccionada.getHorario() + ")";
+
+            if (!facade.actualizarCitaCliente(idCita, idCliente, edicionEstilista, edicionFecha, edicionHora, edicionServicios)) {
+                errorEdicion("No se pudo actualizar la cita.");
+                return;
+            }
+
+            String nombreCliente = loginUI.getCliente().getNombre() != null ? loginUI.getCliente().getNombre() : "Un cliente";
+            String texto = "El cliente " + nombreCliente + " modificó su cita del " + anterior + ". Nuevo horario: "
+                    + edicionFecha.format(DateTimeFormatter.ofPattern("d 'de' MMMM yyyy", esp)) + " de "
+                    + edicionHora.format(DateTimeFormatter.ofPattern("HH:mm")) + " a " + fin.format(DateTimeFormatter.ofPattern("HH:mm")) + ".";
+            notificacionCitasHelper.registrarCancelacion(edicionEstilista, texto);
+            if (estilistaAnterior != null && !estilistaAnterior.equals(edicionEstilista)) {
+                notificacionCitasHelper.registrarCancelacion(estilistaAnterior, texto);
+            }
+
+            editando = false;
+            actualizarCalendario();
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Cita modificada", "Tu cita se modificó correctamente."));
+            PrimeFaces.current().ajax().addCallbackParam("errorOcurred", false);
+        } catch (Exception e) {
+            e.printStackTrace();
+            errorEdicion("No se pudo modificar la cita.");
+        }
+    }
+
+    private void errorEdicion(String detalle) {
+        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", detalle));
+        PrimeFaces.current().ajax().addCallbackParam("errorOcurred", true);
+    }
+
+    private boolean horarioDisponibleEdicion(LocalDate fecha, LocalTime inicio, LocalTime fin) {
+        List<Horario> horarios = ServiceFacadeLocator.getInstanceFacadeHorario().obtenerPorEstilista(edicionEstilista);
+        if (horarios == null || horarios.isEmpty()){
+            return true;
+        }
+        String dia = switch (fecha.getDayOfWeek()) {
+            case MONDAY -> "Lunes";
+            case TUESDAY -> "Martes";
+            case WEDNESDAY -> "Miércoles";
+            case THURSDAY -> "Jueves";
+            case FRIDAY -> "Viernes";
+            case SATURDAY -> "Sábado";
+            case SUNDAY -> "Domingo";
+        };
+        for (Horario h : horarios) {
+            if (dia.equals(h.getDiaSemana())) {
+                return h.getHoraInicio() != null && h.getHoraFin() != null && !inicio.isBefore(h.getHoraInicio()) && !fin.isAfter(h.getHoraFin());
+            }
+        }
+        return false;
     }
 
     public void cancelarCitaSeleccionada() {
@@ -459,6 +664,10 @@ public class CalendarioClienteBean implements Serializable {
                     && inicio != null
                     && inicio.isAfter(LocalDateTime.now(zona))
                     && !"Cancelada".equalsIgnoreCase(estado);
+        }
+
+        public boolean isModificable() {
+            return isCancelable();
         }
 
         public Integer getId() {

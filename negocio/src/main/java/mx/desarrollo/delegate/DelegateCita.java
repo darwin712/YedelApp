@@ -38,7 +38,14 @@ public class DelegateCita {
     }
 
     public List<Cita> findAll(){
-        return ServiceLocator.getInstanceCitaDAO().findAll();
+        EntityManager em = HibernateUtil.getEntityManager();
+        try {
+            return new CitaDAO(em).findAll();
+        } finally {
+            if (em != null && em.isOpen()) {
+                em.close();
+            }
+        }
     }
 
     public List<Cita> ObtenerCitasIndividuales(Integer idEstilista){
