@@ -77,6 +77,18 @@ public class HibernateUtil {
                     consulta.executeUpdate("ALTER TABLE producto ADD CONSTRAINT fk_producto_administrador FOREIGN KEY (id_administrador) REFERENCES administrador(id_administrador) ON DELETE SET NULL ON UPDATE CASCADE");
                 }
             }
+
+            try (Statement consulta = conexion.createStatement()) {
+                consulta.executeUpdate("CREATE TABLE IF NOT EXISTS notificacion ("
+                        + "id_notificacion INT AUTO_INCREMENT PRIMARY KEY, "
+                        + "tipo_destinatario VARCHAR(10) NOT NULL, "
+                        + "id_destinatario INT NOT NULL, "
+                        + "categoria VARCHAR(20) NOT NULL, "
+                        + "titulo VARCHAR(120) NOT NULL, "
+                        + "mensaje VARCHAR(1000) NOT NULL, "
+                        + "fecha_creacion DATETIME NOT NULL, "
+                        + "leida BOOLEAN NOT NULL DEFAULT FALSE)");
+            }
         } catch (Exception e) {
             throw new IllegalStateException("No se pudo preparar la base de datos", e);
         }

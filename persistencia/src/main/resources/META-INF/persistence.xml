@@ -19,6 +19,7 @@
         <class>mx.desarrollo.entity.InventarioEstilistaId</class>
         <class>mx.desarrollo.entity.Producto</class>
         <class>mx.desarrollo.entity.Servicio</class>
+        <class>mx.desarrollo.entity.Notificacion</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
 

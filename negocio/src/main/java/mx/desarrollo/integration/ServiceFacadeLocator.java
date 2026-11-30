@@ -11,6 +11,7 @@ public class ServiceFacadeLocator {
     private static FacadeEstilista facadeEstilista;
     private static FacadeHorario facadeHorario;
     private static FacadeInventario facadeInventario;
+    private static FacadeNotificacion facadeNotificacion;
 
     public static FacadeAdministrador getInstanceFacadeAdministrador() {
         if (facadeAdministrador == null) {
@@ -73,5 +74,12 @@ public class ServiceFacadeLocator {
         } else {
             return facadeInventario;
         }
+    }
+
+    public static FacadeNotificacion getInstanceFacadeNotificacion() {
+        if (facadeNotificacion == null) {
+            facadeNotificacion = new FacadeNotificacion();
+        }
+        return facadeNotificacion;
     }
 }

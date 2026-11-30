@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import helper.notificacionCitasHelper;
 
 @Named("solicitudCita")
 @ViewScoped
@@ -424,6 +425,8 @@ public class SolicitudCitaBean implements Serializable {
             cita.setEstado("Pendiente");
 
             facade.guardarCitaConServicios(cita, idsServicios);
+            String nombreSolicitante = loginUI.getCliente().getNombre() == null ? "Un cliente" : loginUI.getCliente().getNombre();
+            notificacionCitasHelper.notificarEstilista(idEstilista, "CITA", "Nueva solicitud de cita", nombreSolicitante + " solicitó una cita para el " + notificacionCitasHelper.describir(fecha, horaInicio) + ".");
 
             limpiarFormulario();
             actualizarCalendario();

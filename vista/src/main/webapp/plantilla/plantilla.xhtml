@@ -241,6 +241,189 @@
             visibility: visible;
         }
 
+        body.notificaciones-abierta .fondoOscuro {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .btnNotificaciones {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 6px;
+            border: 2px solid #D6249F;
+            color: #D6249F;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .btnNotificaciones:hover {
+            background-color: #f7f2f5;
+        }
+
+        .iconoNotificaciones {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+        }
+
+        .notifContador {
+            position: absolute;
+            top: -9px;
+            right: -9px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            box-sizing: border-box;
+            border: 2px solid white;
+            border-radius: 999px;
+            background-color: #D6249F;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notificaciones {
+            position: fixed;
+            top: 80px;
+            bottom: 0;
+            right: -390px;
+            width: 370px;
+            box-sizing: border-box;
+            background-color: white;
+            border-left: 2px solid #E4D9EC;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.3s;
+            z-index: 1001;
+        }
+
+        .notificaciones.abierta {
+            right: 0;
+        }
+
+        .notificaciones form {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+            margin: 0;
+            padding: 20px 16px 16px;
+        }
+
+        .notifEncabezado {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .notifEncabezado h2 {
+            margin: 0;
+            font-size: 22px;
+            color: #961570;
+        }
+
+        .notifCerrar {
+            border: 0;
+            background: transparent;
+            color: #D6249F;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .notifMarcarTodas {
+            margin: 8px 0 12px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #D6249F;
+            text-decoration: none;
+        }
+
+        .notifMarcarTodas:hover {
+            color: #B81B88;
+        }
+
+        .notifLista {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .notifVacia {
+            padding: 30px 10px;
+            text-align: center;
+            color: #6d1753;
+        }
+
+        .notifItem {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 12px 14px;
+            border: 3px solid transparent;
+            border-radius: 14px;
+            text-decoration: none;
+            color: #78155b;
+            transition: box-shadow 0.2s;
+        }
+
+        .notifItem.noLeida {
+            background-color: #FDF2F9;
+        }
+
+        .notifItem.leida {
+            opacity: 0.65;
+        }
+
+        .notifItem:hover {
+            background: linear-gradient(white, white) padding-box, linear-gradient(90deg, #D6249F, #B58CFF, #8FE9E5) border-box;
+            box-shadow: 0 6px 18px rgba(214, 36, 159, 0.16);
+        }
+
+        .notifCategoria {
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #B81B88;
+        }
+
+        .notifTitulo {
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .notifItem.noLeida .notifTitulo::before {
+            content: "";
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            margin-right: 6px;
+            border-radius: 50%;
+            background-color: #D6249F;
+        }
+
+        .notifMensaje {
+            font-size: 13px;
+            white-space: pre-line;
+            word-break: break-word;
+        }
+
+        .notifHora {
+            font-size: 12px;
+            color: #6d1753;
+        }
+
         .grupo {
             display: flex;
             flex-direction: column;
@@ -1546,6 +1729,20 @@
                 left: 0;
             }
 
+            .notificaciones {
+                top: 0;
+                bottom: 0;
+                right: -100vw;
+                width: 100vw;
+                max-width: 360px;
+                height: 100dvh;
+                padding-top: 58px;
+            }
+
+            .notificaciones.abierta {
+                right: 0;
+            }
+
             body.sidebar-abierta .contenido {
                 margin-left: 0;
                 width: 100%;
@@ -1720,6 +1917,7 @@
         });
 
         function alternarSidebar() {
+            cerrarNotificaciones();
             document.getElementById('sidebar').classList.toggle('abierta');
             document.body.classList.toggle('sidebar-abierta');
         }
@@ -1727,6 +1925,29 @@
         function cerrarSidebar() {
             document.getElementById('sidebar').classList.remove('abierta');
             document.body.classList.remove('sidebar-abierta');
+        }
+
+        function alternarNotificaciones() {
+            var panel = document.getElementById('panelNotificaciones');
+            if (panel == null) {
+                return;
+            }
+            cerrarSidebar();
+            panel.classList.toggle('abierta');
+            document.body.classList.toggle('notificaciones-abierta', panel.classList.contains('abierta'));
+        }
+
+        function cerrarNotificaciones() {
+            var panel = document.getElementById('panelNotificaciones');
+            if (panel != null) {
+                panel.classList.remove('abierta');
+            }
+            document.body.classList.remove('notificaciones-abierta');
+        }
+
+        function cerrarPaneles() {
+            cerrarSidebar();
+            cerrarNotificaciones();
         }
 
         function abrirFormulario(nombre) {
@@ -1776,6 +1997,10 @@
         </div>
 
         <div class="parteDerecha">
+            <div class="reloj">
+                <div class="hora" id="hora"></div>
+                <div class="fecha" id="fecha"></div>
+            </div>
 
             <ui:insert name="usuario">
                 <div class="usuario">
@@ -1784,10 +2009,14 @@
                 </div>
             </ui:insert>
 
-            <div class="reloj">
-                <div class="hora" id="hora"></div>
-                <div class="fecha" id="fecha"></div>
-            </div>
+            <ui:fragment rendered="#{notificacionesBean.disponible}">
+                <button type="button" class="btnNotificaciones" onclick="alternarNotificaciones()" aria-label="Abrir notificaciones">
+                    <p:graphicImage url="resources/images/icono-notificaciones.png" styleClass="iconoNotificaciones"/>
+                    <h:panelGroup id="notifBadge" layout="inline">
+                        <h:outputText styleClass="notifContador" value="#{notificacionesBean.contador}" rendered="#{notificacionesBean.noLeidas gt 0}"/>
+                    </h:panelGroup>
+                </button>
+            </ui:fragment>
 
         </div>
     </header>
@@ -1812,7 +2041,35 @@
         </div>
     </div>
 
-    <div class="fondoOscuro" id="fondoOscuro" onclick="cerrarSidebar()"> </div>
+    <div class="fondoOscuro" id="fondoOscuro" onclick="cerrarPaneles()"> </div>
+
+    <ui:fragment rendered="#{notificacionesBean.disponible}">
+        <aside class="notificaciones" id="panelNotificaciones">
+            <h:form id="formNotificaciones">
+                <p:poll interval="30" process="@this" update=":notifBadge notifLista"/>
+
+                <div class="notifEncabezado">
+                    <h2>Notificaciones</h2>
+                    <button type="button" class="notifCerrar" onclick="cerrarNotificaciones()" aria-label="Cerrar">✕</button>
+                </div>
+                <p:commandLink value="Marcar todas como leídas" styleClass="notifMarcarTodas" action="#{notificacionesBean.marcarTodas}" process="@this" update=":notifBadge notifLista"/>
+
+                <h:panelGroup id="notifLista" layout="block" styleClass="notifLista">
+                    <h:panelGroup layout="block" styleClass="notifVacia" rendered="#{empty notificacionesBean.lista}">
+                        No tienes notificaciones.
+                    </h:panelGroup>
+                    <ui:repeat value="#{notificacionesBean.lista}" var="n">
+                        <p:commandLink styleClass="notifItem #{n.leida ? 'leida' : 'noLeida'}" action="#{notificacionesBean.marcarLeida(n.id)}" process="@this" update=":notifBadge notifLista">
+                            <span class="notifCategoria">#{n.categoria eq 'STOCK' ? 'Inventario' : 'Citas'}</span>
+                            <span class="notifTitulo">#{n.titulo}</span>
+                            <span class="notifMensaje">#{n.mensaje}</span>
+                            <span class="notifHora">#{notificacionesBean.tiempo(n)}</span>
+                        </p:commandLink>
+                    </ui:repeat>
+                </h:panelGroup>
+            </h:form>
+        </aside>
+    </ui:fragment>
 
     <main class="contenido" id="contenido">
         <ui:insert name="contenido">

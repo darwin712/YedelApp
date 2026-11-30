@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import helper.notificacionCitasHelper;
 
 @Named("solicitudesAdminBean")
 @ViewScoped
@@ -141,16 +142,38 @@ public class SolicitudesAdminBean implements Serializable {
         return mapa;
     }
 
+    private Cita buscarCita(Integer idCita) {
+        for (Cita c : ServiceFacadeLocator.getInstanceFacadeCita().findAll()) {
+            if (idCita.equals(c.getId())) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    private void notificarSolicitud(Cita cita, boolean aceptada) {
+        if (cita == null || cita.getIdCliente() == null || cita.getFecha() == null || cita.getHoraInicio() == null) {
+            return;
+        }
+        String cuando = notificacionCitasHelper.describir(cita.getFecha(), cita.getHoraInicio());
+        if (aceptada) {
+            notificacionCitasHelper.notificarCliente(cita.getIdCliente(), "Cita aceptada", "Tu cita del " + cuando + " fue aceptada.");
+        } else {
+            notificacionCitasHelper.notificarCliente(cita.getIdCliente(), "Solicitud rechazada", "Tu solicitud de cita del " + cuando + " no pudo ser aceptada.");
+        }
+    }
+
     public void aceptar(Integer idCita) {
         try {
+            Cita cita = buscarCita(idCita);
             Solicitud solicitud = buscar(idCita);
             if (solicitud == null) {
                 mensaje(FacesMessage.SEVERITY_WARN, "Solicitud no disponible", "La solicitud ya fue atendida o no existe.");
             } else if (solicitud.isVencida()) {
                 mensaje(FacesMessage.SEVERITY_WARN, "Solicitud vencida", "La fecha y hora de esta solicitud ya pasaron. Puede rechazarla.");
             } else if (ServiceFacadeLocator.getInstanceFacadeCita().aceptarSolicitud(idCita, loginUI.getUsuario().getId())) {
-                mensaje(FacesMessage.SEVERITY_INFO, "Solicitud aceptada",
-                        "La cita de " + solicitud.getCliente() + " ya aparece en la agenda.");
+                notificarSolicitud(cita, true);
+                mensaje(FacesMessage.SEVERITY_INFO, "Solicitud aceptada", "La cita de " + solicitud.getCliente() + " ya aparece en la agenda.");
             } else {
                 mensaje(FacesMessage.SEVERITY_WARN, "Solicitud no disponible", "La solicitud ya fue atendida por otro administrador.");
             }
@@ -163,12 +186,13 @@ public class SolicitudesAdminBean implements Serializable {
 
     public void rechazar(Integer idCita) {
         try {
+            Cita cita = buscarCita(idCita);
             Solicitud solicitud = buscar(idCita);
             if (solicitud == null) {
                 mensaje(FacesMessage.SEVERITY_WARN, "Solicitud no disponible", "La solicitud ya fue atendida o no existe.");
             } else if (ServiceFacadeLocator.getInstanceFacadeCita().rechazarSolicitud(idCita)) {
-                mensaje(FacesMessage.SEVERITY_INFO, "Solicitud rechazada",
-                        "Se eliminó la solicitud de " + solicitud.getCliente() + ".");
+                notificarSolicitud(cita, false);
+                mensaje(FacesMessage.SEVERITY_INFO, "Solicitud rechazada", "Se eliminó la solicitud de " + solicitud.getCliente() + ".");
             } else {
                 mensaje(FacesMessage.SEVERITY_WARN, "Solicitud no disponible", "La solicitud ya fue atendida por otro administrador.");
             }
@@ -219,8 +243,7 @@ public class SolicitudesAdminBean implements Serializable {
         private final LocalDateTime fin;
         private final boolean vencida;
 
-        public Solicitud(Integer id, String cliente, String telefono, String correo, String empleado, String servicios,
-                         BigDecimal precio, LocalDateTime inicio, LocalDateTime fin, boolean vencida) {
+        public Solicitud(Integer id, String cliente, String telefono, String correo, String empleado, String servicios, BigDecimal precio, LocalDateTime inicio, LocalDateTime fin, boolean vencida) {
             this.id = id;
             this.cliente = cliente;
             this.telefono = telefono;

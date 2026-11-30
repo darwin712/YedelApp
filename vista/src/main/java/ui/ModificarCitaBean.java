@@ -19,6 +19,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import helper.notificacionCitasHelper;
 
 @Named("edicionCita")
 @ViewScoped
@@ -239,8 +240,11 @@ public class ModificarCitaBean implements Serializable {
             if (!correo.isEmpty()) {
                 correoCliente = correo;
             }
-            ServiceFacadeLocator.getInstanceFacadeCita()
-                    .actualizarCitaConServicios(idCita, idCliente, nombreCliente, telefonoCliente, correoCliente, idEstilista, fecha, hora, idsServicios);
+            ServiceFacadeLocator.getInstanceFacadeCita().actualizarCitaConServicios(idCita, idCliente, nombreCliente, telefonoCliente, correoCliente, idEstilista, fecha, hora, idsServicios);
+
+            if (idCliente != null) {
+                notificacionCitasHelper.notificarCliente(idCliente, "Cita modificada", "Tu cita fue reprogramada para el " + notificacionCitasHelper.describir(fecha, hora) + ".");
+            }
 
             calendario.recargar();
             editando = false;
@@ -286,7 +290,13 @@ public class ModificarCitaBean implements Serializable {
                 error("No se encontró la cita seleccionada.");
                 return;
             }
-            ServiceFacadeLocator.getInstanceFacadeCita().darDeBajaCita(calendario.getCitaSeleccionada().getId());
+            CalendarioCitasBean.CitaVista citaEliminada = calendario.getCitaSeleccionada();
+            Integer clienteAfectado = citaEliminada.getIdCliente() == 0 ? null : citaEliminada.getIdCliente();
+            String cuando = notificacionCitasHelper.describir(citaEliminada.getInicio().toLocalDate(), citaEliminada.getInicio().toLocalTime());
+
+            ServiceFacadeLocator.getInstanceFacadeCita().darDeBajaCita(citaEliminada.getId());
+
+            notificacionCitasHelper.notificarCliente(clienteAfectado, "Cita cancelada", "Tu cita del " + cuando + " fue cancelada por el salón.");
             calendario.recargar();
             editando = false;
             PrimeFaces.current().ajax().addCallbackParam("errorOcurred", false);

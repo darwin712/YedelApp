@@ -23,6 +23,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import helper.notificacionCitasHelper;
 
 @Named("RegistroUI")
 @ViewScoped
@@ -231,6 +232,9 @@ public class CitasAltasBeanUI implements Serializable {
 
 
             this.helper.registrarCita(nuevaCita, this.idsServiciosSeleccionados);
+            if (this.idClienteSeleccionado != null) {
+                notificacionCitasHelper.notificarCliente(this.idClienteSeleccionado, "Cita agendada", "Se agendó una cita para ti el " + notificacionCitasHelper.describir(fechaLocal, this.horaInicio) + ".");
+            }
 
             calendario.recargar();
 

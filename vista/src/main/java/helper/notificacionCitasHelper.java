@@ -2,6 +2,11 @@ package helper;
 
 import java.util.ArrayList;
 import java.util.List;
+import mx.desarrollo.integration.ServiceFacadeLocator;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 public class notificacionCitasHelper {
 
@@ -25,10 +30,30 @@ public class notificacionCitasHelper {
 
     private static final List<AvisoCancelacion> pendientes = new ArrayList<>();
 
-    public static synchronized void registrarCancelacion(Integer idEstilista, String detalle) {
-        pendientes.add(new AvisoCancelacion(idEstilista, detalle));
+    public static void registrarCancelacion(Integer idEstilista, String detalle) {
+        notificarEstilista(idEstilista, "CITA", "Cita cancelada", detalle);
     }
 
+    public static void notificarEstilista(Integer idEstilista, String categoria, String titulo, String mensaje) {
+        try {
+            ServiceFacadeLocator.getInstanceFacadeNotificacion().notificarAdminsDeEstilista(idEstilista, categoria, titulo, mensaje);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void notificarCliente(Integer idCliente, String titulo, String mensaje) {
+        if (idCliente == null) return;
+        try {
+            ServiceFacadeLocator.getInstanceFacadeNotificacion().notificarCliente(idCliente, "CITA", titulo, mensaje);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static String describir(LocalDate fecha, LocalTime hora) {
+        return fecha.format(DateTimeFormatter.ofPattern("d 'de' MMMM", new Locale("es", "MX"))) + " a las " + hora.format(DateTimeFormatter.ofPattern("HH:mm"));
+    }
 
     public static synchronized List<String> extraerPendientes(boolean verTodos, Integer miEstilista) {
         List<String> resultado = new ArrayList<>();

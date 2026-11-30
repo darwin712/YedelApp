@@ -487,9 +487,9 @@ public class CalendarioClienteBean implements Serializable {
             String texto = "El cliente " + nombreCliente + " modificó su cita del " + anterior + ". Nuevo horario: "
                     + edicionFecha.format(DateTimeFormatter.ofPattern("d 'de' MMMM yyyy", esp)) + " de "
                     + edicionHora.format(DateTimeFormatter.ofPattern("HH:mm")) + " a " + fin.format(DateTimeFormatter.ofPattern("HH:mm")) + ".";
-            notificacionCitasHelper.registrarCancelacion(edicionEstilista, texto);
+            notificacionCitasHelper.notificarEstilista(edicionEstilista, "CITA", "Cita modificada", texto);
             if (estilistaAnterior != null && !estilistaAnterior.equals(edicionEstilista)) {
-                notificacionCitasHelper.registrarCancelacion(estilistaAnterior, texto);
+                notificacionCitasHelper.notificarEstilista(estilistaAnterior, "CITA", "Cita modificada", texto);
             }
 
             editando = false;

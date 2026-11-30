@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package ui;
 
 import helper.LoginHelper;
@@ -38,11 +33,7 @@ public class LoginBeanUI implements Serializable{
     public LoginBeanUI() {
         loginHelper = new LoginHelper();
     }
-    
-    /**
-     * Metodo postconstructor todo lo que este dentro de este metodo
-     * sera la primero que haga cuando cargue la pagina
-     */
+
     @PostConstruct
     public void init(){
         usuario= new Administrador();
@@ -52,7 +43,6 @@ public class LoginBeanUI implements Serializable{
      public void login() throws IOException{
         String appURL = "/index.xhtml";
         String clienteURL = "/inicioCliente.xhtml";
-        // los atributos de usuario vienen del xhtml
         if(correo == null || correo.trim().isEmpty() || contrasena == null || contrasena.isEmpty()){
             contrasena = null;
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "Datos incompletos:", "Ingrese su correo y contraseña"));
@@ -62,8 +52,6 @@ public class LoginBeanUI implements Serializable{
         ad.setId(0);
         ad = loginHelper.Login(correo.trim(), contrasena);
         if(ad != null && ad.getId()!=null){
-            // asigno el administrador encontrado al usuario de esta clase para que 
-            // se muestre correctamente en la pagina de informacion
             usuario=ad;
             rol = "ADMINISTRADOR";
             contrasena = null;
@@ -111,7 +99,6 @@ public class LoginBeanUI implements Serializable{
 
         StringBuilder mensaje = new StringBuilder();
 
-        //se arma StringBuilder
         for (Estilista est : listaEstilistas) {
             if (!Boolean.TRUE.equals(est.getActivo())) {
                 continue;
@@ -147,9 +134,14 @@ public class LoginBeanUI implements Serializable{
             }
         }
 
-        //se cierra
         if (mensaje.length() > 0) {
             alertaStockPendiente = mensaje.toString();
+        }
+
+        try {
+            ServiceFacadeLocator.getInstanceFacadeNotificacion().reemplazarStock(usuario.getId(), mensaje.length() > 0 ? mensaje.toString() : null);
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
         List<String> canceladas = notificacionCitasHelper.extraerPendientes(verTodos, miEstilista);
@@ -196,9 +188,6 @@ public class LoginBeanUI implements Serializable{
             alertaCitasPendiente = null;
         }
     }
-
-    
-    /* getters y setters*/
 
     public Administrador getUsuario() {
         return usuario;

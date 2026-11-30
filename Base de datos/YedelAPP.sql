@@ -132,6 +132,17 @@ CREATE TABLE historial_inventario (
             ON DELETE SET NULL ON UPDATE CASCADE
 );
 
+CREATE TABLE notificacion (
+    id_notificacion INT AUTO_INCREMENT PRIMARY KEY,
+    tipo_destinatario VARCHAR(10) NOT NULL,
+    id_destinatario INT NOT NULL,
+    categoria VARCHAR(20) NOT NULL,
+    titulo VARCHAR(120) NOT NULL,
+    mensaje VARCHAR(1000) NOT NULL,
+    fecha_creacion DATETIME NOT NULL,
+    leida BOOLEAN NOT NULL DEFAULT FALSE
+);
+
 INSERT INTO estilista (id_estilista, nombre, apellido_p, apellido_m, especialidad, activo) VALUES
     (1, 'Yedel',   '',      '',        'Belleza',  1),
     (2, 'Ernesto', 'Cota',  'Cazares', 'Barberia', 1);
