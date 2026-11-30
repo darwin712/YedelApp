@@ -282,6 +282,78 @@
                 text-align: center;
             }
 
+            .tituloProductos {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin: 25px 0 13px;
+            }
+
+            .tituloProductos h2 {
+                margin: 0;
+                color: #78155B;
+                font-size: 21px;
+            }
+
+            .productosCatalogo {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 14px;
+            }
+
+            .productoCatalogo {
+                position: relative;
+                padding: 18px 20px;
+                border: 2px solid #E4D9EC;
+                border-radius: 18px;
+                background: #FFF;
+                box-shadow: 0 4px 18px rgba(214,36,159,.05);
+            }
+
+            .productoCatalogo h3 {
+                margin: 0 0 8px;
+                color: #78155B;
+                font-size: 17px;
+            }
+
+            .categoriaProducto {
+                color: #A23A82;
+                font-size: 12px;
+            }
+
+            .datosProducto {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-top: 14px;
+            }
+
+            .precioProducto {
+                color: #D6249F;
+                font-size: 18px;
+                font-weight: bold;
+            }
+
+            .cantidadProducto {
+                padding: 6px 9px;
+                border-radius: 10px;
+                color: #147A78;
+                background: #E3F8F7;
+                font-size: 11px;
+                font-weight: bold;
+            }
+
+            .sinProductos {
+                grid-column: 1 / -1;
+                padding: 35px 20px;
+                border: 2px dashed #E4D9EC;
+                border-radius: 18px;
+                color: #7A5A76;
+                background: #FFF;
+                text-align: center;
+            }
+
             .sinEmpleados {
                 padding: 45px 20px;
                 border: 2px dashed #E4D9EC;
@@ -317,6 +389,10 @@
                 }
 
                 .serviciosCatalogo {
+                    grid-template-columns: 1fr;
+                }
+
+                .productosCatalogo {
                     grid-template-columns: 1fr;
                 }
 
@@ -419,6 +495,31 @@
                             <div class="sinServicios">
                                 Este empleado todavía no tiene servicios registrados.
                             </div>
+                        </ui:fragment>
+                    </h:panelGroup>
+
+                    <div class="tituloProductos">
+                        <h2>Productos disponibles</h2>
+                    </div>
+
+                    <h:panelGroup id="productosCatalogo" layout="block" styleClass="productosCatalogo">
+                        <ui:repeat value="#{catalogoClienteBean.productos}" var="productoItem">
+                            <article class="productoCatalogo">
+                                <h3>#{productoItem.producto.nombre}</h3>
+                                <span class="categoriaProducto">#{productoItem.producto.categoria}</span>
+                                <div class="datosProducto">
+                                    <span class="precioProducto">
+                                        <h:outputText value="#{productoItem.precio}">
+                                            <f:convertNumber type="currency" currencySymbol="$" minFractionDigits="2"/>
+                                        </h:outputText>
+                                    </span>
+                                    <span class="cantidadProducto">#{productoItem.cantidad} disponibles</span>
+                                </div>
+                            </article>
+                        </ui:repeat>
+
+                        <ui:fragment rendered="#{empty catalogoClienteBean.productos}">
+                            <div class="sinProductos">Este empleado todavía no tiene productos registrados.</div>
                         </ui:fragment>
                     </h:panelGroup>
 

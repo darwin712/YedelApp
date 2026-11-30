@@ -8,8 +8,8 @@
                 template="/plantilla/plantilla.xhtml">
 
 
-    <ui:define name="titulo">Registrar administrador</ui:define>
-    <ui:define name="subtitulo">Registrar administrador</ui:define>
+    <ui:define name="titulo">Registrar cliente</ui:define>
+    <ui:define name="subtitulo">Registrar cliente</ui:define>
 
     <ui:define name="contenido">
         <style>
@@ -29,12 +29,18 @@
 
             .registroTarjeta{
                 width: 100%;
-                max-width: 640px;
-                padding: 28px 32px 40px;
+                max-width: 720px;
+                padding: 26px 30px 32px;
                 background: #FFFFFF;
                 border: 2px solid #E4D9EC;
-                border-radius: 18px;
-                box-shadow: 0 4px 14px rgba(120, 21, 91, 0.08);
+                border-radius: 22px;
+                box-shadow: 0 10px 28px rgba(120, 21, 91, 0.10);
+            }
+
+            .registroCampos {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 15px 16px;
             }
 
             .registroTarjeta h1{
@@ -45,27 +51,27 @@
             }
 
             .registroCampo{
-                margin-bottom: 22px;
+                margin-bottom: 0;
             }
 
             .registroCampo label{
                 display: block;
                 margin: 0 0 8px;
                 color: #B5258F;
-                font-size: 16px;
+                font-size: 13px;
                 font-weight: 600;
             }
 
             .registroCampo input{
                 width: 100%;
-                padding: 14px 16px;
-                border: 3px solid #E6E6E6;
-                border-radius: 14px;
+                padding: 11px 13px;
+                border: 2px solid #E4D9EC;
+                border-radius: 12px;
                 outline: none;
                 background: #FFFFFF;
                 color: #3A2A38;
                 font-family: inherit;
-                font-size: 16px;
+                font-size: 14px;
                 font-weight: 500;
             }
 
@@ -78,7 +84,7 @@
             }
 
             .registroAcciones{
-                margin-top: 8px;
+                margin-top: 22px;
                 display: flex;
                 justify-content: center;
                 gap: 12px;
@@ -120,6 +126,10 @@
                 margin-bottom: 20px;
             }
 
+            .registroCampos + .registroAcciones {
+                grid-column: 1 / -1;
+            }
+
             @media (max-width: 600px){
                 .registroPagina{
                     min-height: 0;
@@ -128,6 +138,10 @@
 
                 .registroTarjeta{
                     padding: 22px 16px 28px;
+                }
+
+                .registroCampos {
+                    grid-template-columns: 1fr;
                 }
 
                 .registroBoton{
@@ -142,12 +156,13 @@
 
         <div class="registroPagina">
             <h:form id="formRegistroCliente" styleClass="registroTarjeta">
-                <h1>Registro de clientes</h1>
+                <h1>Registro de cliente</h1>
 
                 <p:messages id="mensajes" showDetail="true" closable="true" styleClass="registroMensajes">
                     <p:autoUpdate />
                 </p:messages>
 
+                <div class="registroCampos">
                 <div class="registroCampo">
                     <h:outputLabel for="nombre" value="Nombre" />
                     <h:inputText id="nombre" value="#{registroClienteUI.cliente.nombre}" pt:placeholder="Nombre" pt:autocomplete="given-name" maxlength="100" />
@@ -181,6 +196,7 @@
                 <div class="registroCampo">
                     <h:outputLabel for="confirmarContrasena" value="Confirmar contrasena" />
                     <h:inputSecret id="confirmarContrasena" value="#{registroClienteUI.confirmarContrasena}" pt:placeholder="*********" pt:autocomplete="new-password" maxlength="255" />
+                </div>
                 </div>
                 <div class="registroAcciones">
                     <p:commandButton id="registrar" value="Registrar" action="#{registroClienteUI.registrar}" process="@form" update="@form" styleClass="registroBoton" />

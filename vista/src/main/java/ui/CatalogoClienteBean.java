@@ -7,6 +7,8 @@ import mx.desarrollo.entity.Administrador;
 import mx.desarrollo.entity.Estilista;
 import mx.desarrollo.entity.Horario;
 import mx.desarrollo.entity.Servicio;
+import mx.desarrollo.entity.Producto;
+import mx.desarrollo.entity.InventarioEstilista;
 import mx.desarrollo.integration.ServiceFacadeLocator;
 
 import java.io.Serializable;
@@ -23,6 +25,7 @@ public class CatalogoClienteBean implements Serializable {
 
     private List<Estilista> estilistas = new ArrayList<>();
     private List<Servicio> servicios = new ArrayList<>();
+    private List<ProductoCatalogo> productos = new ArrayList<>();
     private Integer estilistaSeleccionado;
     private Estilista estilistaActual;
     private Administrador administradorActual;
@@ -47,6 +50,7 @@ public class CatalogoClienteBean implements Serializable {
         administradorActual = null;
         horarios = new ArrayList<>();
         servicios = new ArrayList<>();
+        productos = new ArrayList<>();
         if (estilistaSeleccionado == null) {
             return;
         }
@@ -71,6 +75,20 @@ public class CatalogoClienteBean implements Serializable {
         horarios.sort(Comparator.comparing(horario -> ordenDias.getOrDefault(horario.getDiaSemana(), 8)));
         servicios = ServiceFacadeLocator.getInstanceFacadeServicio().obtenerServiciosPorEstilista(estilistaSeleccionado);
         servicios.sort(Comparator.comparing(Servicio::getNombre, String.CASE_INSENSITIVE_ORDER));
+        Map<Integer, Producto> productosDisponibles = new HashMap<>();
+        for (Producto producto : ServiceFacadeLocator.getInstanceFacadeInventario().obtenerProductos()) {
+            productosDisponibles.put(producto.getId(), producto);
+        }
+        for (InventarioEstilista inventario : ServiceFacadeLocator.getInstanceFacadeInventario().obtenerPorEmpleado(estilistaSeleccionado)) {
+            if (inventario.getId() == null || inventario.getId().getIdProducto() == null) {
+                continue;
+            }
+            Producto producto = productosDisponibles.get(inventario.getId().getIdProducto());
+            if (producto != null) {
+                productos.add(new ProductoCatalogo(producto, inventario.getCantidad(), inventario.getPrecio()));
+            }
+        }
+        productos.sort(Comparator.comparing(item -> item.getProducto().getNombre(), String.CASE_INSENSITIVE_ORDER));
     }
 
     public String nombreCompleto(Estilista estilista) {
@@ -93,6 +111,10 @@ public class CatalogoClienteBean implements Serializable {
 
     public List<Servicio> getServicios() {
         return servicios;
+    }
+
+    public List<ProductoCatalogo> getProductos() {
+        return productos;
     }
 
     public Integer getEstilistaSeleccionado() {
@@ -138,5 +160,29 @@ public class CatalogoClienteBean implements Serializable {
             return "EM";
         }
         return estilistaActual.getNombre().substring(0, 1).toUpperCase();
+    }
+
+    public static class ProductoCatalogo implements Serializable {
+        private final Producto producto;
+        private final Integer cantidad;
+        private final java.math.BigDecimal precio;
+
+        public ProductoCatalogo(Producto producto, Integer cantidad, java.math.BigDecimal precio) {
+            this.producto = producto;
+            this.cantidad = cantidad;
+            this.precio = precio;
+        }
+
+        public Producto getProducto() {
+            return producto;
+        }
+
+        public Integer getCantidad() {
+            return cantidad;
+        }
+
+        public java.math.BigDecimal getPrecio() {
+            return precio == null ? producto.getPrecio() : precio;
+        }
     }
 }

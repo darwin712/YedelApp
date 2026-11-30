@@ -37,6 +37,9 @@
             }
 
             .panelFiltrosHistorial {
+                width: 100%;
+                max-width: none;
+                box-sizing: border-box;
                 padding: 22px;
                 border: 2px solid #E4D9EC;
                 border-radius: 20px;
@@ -46,7 +49,7 @@
 
             .filtrosHistorial {
                 display: grid;
-                grid-template-columns: repeat(2,minmax(160px,1fr)) repeat(2,minmax(135px,.72fr)) auto;
+                grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
                 gap: 12px;
                 align-items: end;
             }
@@ -56,6 +59,7 @@
                 flex-direction: column;
                 gap: 6px;
                 min-width: 0;
+                max-width: none;
             }
 
             .campoHistorial label {
@@ -66,9 +70,11 @@
 
             .campoHistorial .ui-inputfield,
             .campoHistorial select {
+                box-sizing: border-box;
                 width: 100% !important;
-                height: 38px !important;
-                min-height: 38px !important;
+                max-width: none;
+                height: 35px !important;
+                min-height: 35px !important;
                 padding: 0 10px !important;
                 border: 2px solid #E4D9EC !important;
                 border-radius: 11px !important;
@@ -89,18 +95,35 @@
             .campoHistorial .ui-datepicker {
                 display: flex !important;
                 width: 100% !important;
+                max-width: 165px;
             }
 
             .campoHistorial .ui-datepicker-trigger {
-                flex: 0 0 38px !important;
-                width: 38px !important;
-                height: 38px !important;
+                flex: 0 0 35px !important;
+                width: 35px !important;
+                height: 35px !important;
                 margin: 0 !important;
                 border: 2px solid #D6249F !important;
                 border-radius: 0 11px 11px 0 !important;
                 color: #FFF !important;
                 background: #D6249F !important;
                 box-shadow: none !important;
+            }
+
+            .campoHistorial .ui-calendar {
+                display: flex !important;
+                align-items: stretch;
+                width: 100% !important;
+                max-width: none;
+            }
+
+            .campoHistorial .ui-calendar .ui-inputfield {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            .campoHistorial .ui-calendar .ui-datepicker-trigger {
+                flex: 0 0 35px !important;
             }
 
             .campoHistorial .ui-datepicker-trigger:hover {
@@ -247,7 +270,7 @@
 
             @media (max-width: 1050px) {
                 .filtrosHistorial {
-                    grid-template-columns: 1fr 1fr;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
                 }
 
                 .botonesHistorial {
